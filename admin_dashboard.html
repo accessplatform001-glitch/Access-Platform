@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بوابة الإدارة | ACCESS PLATFORM</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --adm-navy: #0a2440;
+            --adm-navy-hover: #10365e;
+            --adm-blue: #1289e6;
+            --adm-blue-hover: #0d6fc0;
+            --adm-blue-soft: #e6f3fe;
+            --adm-cyan: #24aef2;
+            --adm-teal: #0b8477;
+            --adm-teal-hover: #08675d;
+            --adm-amber: #b8730a;
+            --adm-amber-soft: #fff4df;
+
+            --bg-canvas: #f4f8fc;
+            --bg-surface: #ffffff;
+            --bg-subtle: #e9f1f8;
+
+            --ink-primary: #0f2438;
+            --ink-secondary: #486178;
+            --ink-muted: #6c8398;
+
+            --line-soft: #dce8f2;
+            --line-strong: #bfd4e6;
+
+            --r-xs: 6px;
+            --r-sm: 10px;
+            --r-md: 14px;
+            --r-lg: 18px;
+
+            --elev-1: 0 1px 3px rgba(10, 36, 64, 0.04), 0 1px 2px rgba(10, 36, 64, 0.03);
+            --elev-2: 0 8px 24px rgba(18, 137, 230, 0.09);
+            --elev-3: 0 16px 38px rgba(10, 36, 64, 0.13);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Tajawal', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background-color: var(--bg-canvas);
+            color: var(--ink-primary);
+            line-height: 1.7;
+            font-size: 16px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a { color: inherit; text-decoration: none; }
+        .hidden { display: none !important; }
+
+        :focus-visible {
+            outline: 2px solid var(--adm-blue);
+            outline-offset: 2px;
+        }
+
+        .toast-banner {
+            position: fixed;
+            top: 82px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-10px);
+            width: min(560px, 92%);
+            background: rgba(10, 36, 64, 0.96);
+            backdrop-filter: blur(12px);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: var(--r-md);
+            padding: 0.85rem 1.15rem;
+            box-shadow: var(--elev-3);
+            z-index: 2500;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.24s ease, transform 0.24s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+        .toast-banner.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .toast-banner i { color: var(--adm-cyan); }
+
+        .topbar {
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--line-soft);
+            padding: 0.72rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .brand { display: flex; align-items: center; gap: 11px; }
+        .brand-logo {
+            width: 44px;
+            height: 44px;
+            border-radius: var(--r-sm);
+            object-fit: contain;
+            background: #ffffff;
+            border: 1px solid var(--line-soft);
+            padding: 3px;
+            flex-shrink: 0;
+        }
+        .brand-meta { display: grid; line-height: 1.25; }
+        .brand-meta strong { font-size: 1.02rem; font-weight: 800; color: var(--adm-navy); }
+        .brand-meta span { font-size: 0.72rem; font-weight: 700; color: var(--adm-blue); }
+
+        .topbar-nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 0.56rem 1.1rem;
+            border-radius: var(--r-sm);
+            font-weight: 700;
+            font-size: 0.86rem;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+            white-space: nowrap;
+        }
+        .btn-sm { padding: 0.42rem 0.85rem; font-size: 0.8rem; border-radius: var(--r-xs); }
+
+        .btn-blue { background: var(--adm-blue); color: #fff; }
+        .btn-blue:hover { background: var(--adm-blue-hover); }
+
+        .btn-navy { background: var(--adm-navy); color: #fff; }
+        .btn-navy:hover { background: var(--adm-navy-hover); }
+
+        .btn-teal { background: var(--adm-teal); color: #fff; }
+        .btn-teal:hover { background: var(--adm-teal-hover); }
+
+        .btn-secondary {
+            background: var(--bg-surface);
+            color: var(--ink-primary);
+            border-color: var(--line-strong);
+        }
+        .btn-secondary:hover {
+            background: var(--adm-blue-soft);
+            border-color: var(--adm-blue);
+            color: var(--adm-blue);
+        }
+
+        .btn-ghost { background: transparent; color: var(--ink-secondary); }
+        .btn-ghost:hover { background: var(--bg-subtle); color: var(--adm-navy); }
+
+        .container { max-width: 1240px; margin: 0 auto; padding: 0 1.25rem; }
+
+        .auth-wrapper {
+            min-height: calc(100vh - 140px);
+            display: grid;
+            place-items: center;
+            padding: 2rem 1rem;
+        }
+        .auth-card {
+            width: min(460px, 100%);
+            background: var(--bg-surface);
+            border: 1px solid var(--line-soft);
+            border-top: 4px solid var(--adm-navy);
+            border-radius: var(--r-lg);
+            padding: 1.75rem;
+            box-shadow: var(--elev-3);
+            display: grid;
+            gap: 14px;
+        }
+        .auth-card h1 { font-size: 1.25rem; font-weight: 800; color: var(--adm-navy); }
+        .auth-card p { font-size: 0.87rem; color: var(--ink-secondary); }
+        .auth-error {
+            background: var(--adm-amber-soft);
+            color: var(--adm-amber);
+            border: 1px solid rgba(184, 115, 10, 0.25);
+            border-radius: var(--r-xs);
+            padding: 0.55rem 0.75rem;
+            font-size: 0.83rem;
+            font-weight: 700;
+        }
+
+        .hero-section {
+            background: linear-gradient(145deg, var(--adm-navy) 0%, #0d4575 55%, var(--adm-blue) 100%);
+            color: #fff;
+            padding: 2.8rem 1.25rem 4.6rem;
+        }
+        .hero-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            color: #ffffff;
+            padding: 4px 13px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .hero-section h1 { font-size: clamp(1.45rem, 2.9vw, 2.1rem); font-weight: 800; margin-bottom: 6px; }
+        .hero-section p { color: rgba(255, 255, 255, 0.9); font-size: 0.93rem; max-width: 820px; }
+
+        .page-body { margin-top: -2.4rem; padding-bottom: 4rem; position: relative; z-index: 4; }
+
+        .kpi-bar {
+            background: var(--bg-surface);
+            border: 1px solid var(--line-soft);
+            border-radius: var(--r-lg);
+            padding: 1.05rem 1.35rem;
+            box-shadow: var(--elev-2);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.8rem;
+        }
+        .kpi-card { display: flex; align-items: center; gap: 12px; }
+        .kpi-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: var(--r-sm);
+            background: var(--adm-blue-soft);
+            color: var(--adm-blue);
+            display: grid;
+            place-items: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+        .kpi-card strong { display: block; font-size: 1rem; font-weight: 800; color: var(--adm-navy); line-height: 1.25; }
+        .kpi-card span { font-size: 0.78rem; color: var(--ink-muted); }
+
+        section { padding: 1.25rem 0; }
+        .section-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+            padding-bottom: 0.6rem;
+            border-bottom: 1px solid var(--line-soft);
+        }
+        .section-header h2 {
+            font-size: 1.18rem;
+            font-weight: 800;
+            color: var(--adm-navy);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .section-header h2 i { color: var(--adm-blue); font-size: 1rem; }
+        .section-header .count-label { font-size: 0.83rem; font-weight: 600; color: var(--ink-secondary); }
+
+        .panel {
+            background: var(--bg-surface);
+            border: 1px solid var(--line-soft);
+            border-radius: var(--r-md);
+            padding: 1.3rem;
+            box-shadow: var(--elev-1);
+            display: grid;
+            gap: 14px;
+        }
+
+        .fields-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+            gap: 12px;
+        }
+
+        .field-group { display: grid; gap: 5px; }
+        .field-group label { font-size: 0.83rem; font-weight: 700; color: var(--adm-navy); }
+        .field-group input, .field-group select, .panel textarea {
+            width: 100%;
+            padding: 0.56rem 0.85rem;
+            border-radius: var(--r-sm);
+            border: 1px solid var(--line-strong);
+            background: var(--bg-surface);
+            color: var(--ink-primary);
+            font-size: 0.88rem;
+        }
+        .field-group input:focus, .field-group select:focus, .panel textarea:focus {
+            border-color: var(--adm-blue);
+            box-shadow: 0 0 0 3px rgba(18, 137, 230, 0.14);
+        }
+
+        .items-list { display: grid; gap: 10px; }
+        .content-item {
+            border: 1px solid var(--line-soft);
+            border-radius: var(--r-sm);
+            padding: 0.95rem 1.05rem;
+            background: var(--bg-canvas);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .content-item strong { display: block; font-size: 0.96rem; font-weight: 800; color: var(--adm-navy); }
+        .content-item p { font-size: 0.84rem; color: var(--ink-secondary); margin-top: 3px; }
+        .meta-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+        .chip {
+            background: var(--adm-blue-soft);
+            color: var(--adm-blue);
+            font-size: 0.73rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: var(--r-xs);
+        }
+        .chip-muted {
+            background: var(--adm-amber-soft);
+            color: var(--adm-amber);
+        }
+
+        .actions-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+        footer {
+            background: var(--adm-navy);
+            color: rgba(255, 255, 255, 0.84);
+            text-align: center;
+            padding: 1.6rem 1rem;
+            margin-top: 2rem;
+            font-size: 0.86rem;
+            border-top: 3px solid var(--adm-blue);
+        }
+    </style>
+</head>
+<body>
+    <div id="toastBanner" class="toast-banner" role="status" aria-live="polite">
+        <i class="fas fa-shield-check"></i>
+        <span id="toastMessage">تم الحفظ بنجاح.</span>
+    </div>
+
+    <nav class="topbar" aria-label="التنقل العلوي">
+        <a href="index.html" class="brand">
+            <img src="img/251062.png" data-alt-src="251062.png" onerror="handleImgFallback(this)" class="brand-logo" alt="شعار منصة الوصول التعليمية">
+            <div class="brand-meta">
+                <strong>منصة الوصول التعليمية</strong>
+                <span id="topActiveAdminLabel">إدارة المحتوى والاختبارات (للمسؤولين فقط)</span>
+            </div>
+        </a>
+        <div class="topbar-nav">
+            <a href="index.html" class="btn btn-ghost btn-sm"><i class="fas fa-arrow-right"></i> واجهة المنصة</a>
+            <button type="button" id="logoutBtn" class="btn btn-secondary btn-sm hidden"><i class="fas fa-sign-out-alt"></i> خروج المسؤول</button>
+        </div>
+    </nav>
+
+    <!-- شاشة دخول المسؤولين فقط -->
+    <div id="adminAuthGate" class="auth-wrapper">
+        <form id="adminLoginForm" class="auth-card">
+            <h1><i class="fas fa-lock"></i> دخول المسؤولين فقط</h1>
+            <p>أدخل بريدك الإداري وكلمة السر الخاصة بحسابك للوصول إلى لوحة إدارة المحاضرات والملفات والاختبارات.</p>
+
+            <div id="authErrorBox" class="auth-error hidden"></div>
+
+            <div class="field-group">
+                <label for="loginEmail">البريد الإلكتروني الإداري</label>
+                <input id="loginEmail" type="email" value="AccessPlatform001@gmail.com" required>
+            </div>
+
+            <div class="field-group">
+                <label for="loginPasscode">كلمة السر الخاصة بك</label>
+                <input id="loginPasscode" type="password" placeholder="أدخل كلمة السر الخاصة بك" required>
+            </div>
+
+            <button type="submit" class="btn btn-navy"><i class="fas fa-key"></i> دخول لوحة المسؤول</button>
+        </form>
+    </div>
+
+    <!-- محتوى لوحة المسؤول بعد التحقق -->
+    <div id="adminWorkspace" class="hidden">
+        <header class="hero-section">
+            <div class="container">
+                <span class="hero-kicker"><i class="fas fa-user-tie"></i> الحساب النشط: <span id="heroActiveEmail">AccessPlatform001@gmail.com</span></span>
+                <h1>لوحة إدارة المحاضرات والملفات والاختبارات</h1>
+                <p>رفع وإدارة الفيديوهات، ملفات PDF، المحاضرات، وكتابة الاختبارات، وإدارة الإداريين ولكل إداري كلمة سر مستقلة.</p>
+            </div>
+        </header>
+
+        <main class="container page-body">
+            <div class="kpi-bar">
+                <div class="kpi-card">
+                    <div class="kpi-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+                    <div><strong id="kpiLecturesCount">0 محاضرات</strong><span>محاضرات وفيديوهات وملفات PDF</span></div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon"><i class="fas fa-file-pdf"></i></div>
+                    <div><strong id="kpiPdfCount">0 ملفات PDF</strong><span>مرفقات ومراجع مضافة</span></div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon"><i class="fas fa-clipboard-question"></i></div>
+                    <div><strong id="kpiQuizzesCount">0 اختبارات</strong><span>اختبارات وأسئلة مُعدّة</span></div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon"><i class="fas fa-user-shield"></i></div>
+                    <div><strong id="kpiAdminsCount">1 إداري</strong><span>حسابات إدارية بكلمات سر مستقلة</span></div>
+                </div>
+            </div>
+
+            <!-- 1. رفع المحاضرات والفيديوهات وملفات PDF -->
+            <section id="lectures-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-video"></i> رفع وإدارة المحاضرات والفيديوهات وملفات PDF</h2>
+                    <span id="lecturesLabel" class="count-label"></span>
+                </div>
+
+                <div class="panel">
+                    <form id="lectureForm" class="fields-grid">
+                        <div class="field-group">
+                            <label for="lecPlatform">المنصة المستهدفة</label>
+                            <select id="lecPlatform">
+                                <option value="منصة المساحة الطبية">منصة المساحة الطبية</option>
+                                <option value="منصة S.I.D لتطوير الذات">منصة S.I.D لتطوير الذات</option>
+                                <option value="أكو_دسك التقنية (ACCODEX)">أكو_دسك التقنية (ACCODEX)</option>
+                                <option value="مجرة التسويق (Marketing Galaxy)">مجرة التسويق (Marketing Galaxy)</option>
+                                <option value="منصة إيحاء للغات والترجمة">منصة إيحاء للغات والترجمة</option>
+                            </select>
+                        </div>
+                        <div class="field-group">
+                            <label for="lecTitle">عنوان المحاضرة</label>
+                            <input id="lecTitle" type="text" placeholder="مثال: المحاضرة الأولى — أساسيات التراكيب" required>
+                        </div>
+                        <div class="field-group">
+                            <label for="lecVideoUrl">رابط الفيديو أو الدرس (YouTube / Drive / رابط مباشر)</label>
+                            <input id="lecVideoUrl" type="url" placeholder="https://...">
+                        </div>
+                        <div class="field-group">
+                            <label for="lecPdfUrl">رابط ملف PDF (أو ارفع ملف PDF صغير)</label>
+                            <input id="lecPdfUrl" type="text" placeholder="رابط PDF أو اسم الملف">
+                        </div>
+                        <div class="field-group">
+                            <label for="lecPdfFile">إرفاق ملف PDF (اختياري)</label>
+                            <input id="lecPdfFile" type="file" accept="application/pdf">
+                        </div>
+                        <div class="field-group">
+                            <label for="lecNotes">ملخص أو محاور المحاضرة</label>
+                            <input id="lecNotes" type="text" placeholder="أهم النقاط والشرح">
+                        </div>
+                    </form>
+
+                    <div class="actions-row">
+                        <button type="submit" form="lectureForm" class="btn btn-blue btn-sm">
+                            <i class="fas fa-cloud-upload-alt"></i> حفظ ونشر المحاضرة
+                        </button>
+                    </div>
+
+                    <div id="lecturesList" class="items-list"></div>
+                </div>
+            </section>
+
+            <!-- 2. كتابة الاختبارات وإضافة الأسئلة -->
+            <section id="quizzes-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-pen-to-square"></i> كتابة الاختبارات وإضافة الأسئلة</h2>
+                    <span id="quizzesLabel" class="count-label"></span>
+                </div>
+
+                <div class="panel">
+                    <form id="quizForm" class="fields-grid">
+                        <div class="field-group">
+                            <label for="quizPlatform">المنصة</label>
+                            <select id="quizPlatform">
+                                <option value="منصة المساحة الطبية">منصة المساحة الطبية</option>
+                                <option value="منصة S.I.D لتطوير الذات">منصة S.I.D لتطوير الذات</option>
+                                <option value="أكو_دسك التقنية (ACCODEX)">أكو_دسك التقنية (ACCODEX)</option>
+                                <option value="مجرة التسويق (Marketing Galaxy)">مجرة التسويق (Marketing Galaxy)</option>
+                                <option value="منصة إيحاء للغات والترجمة">منصة إيحاء للغات والترجمة</option>
+                            </select>
+                        </div>
+                        <div class="field-group">
+                            <label for="quizTitle">عنوان الاختبار</label>
+                            <input id="quizTitle" type="text" placeholder="مثال: اختبار تقييم الوحدة الأولى" required>
+                        </div>
+                        <div class="field-group">
+                            <label for="qText">نص السؤال</label>
+                            <input id="qText" type="text" placeholder="اكتب نص السؤال هنا" required>
+                        </div>
+                        <div class="field-group">
+                            <label for="qOpt1">الخيار 1</label>
+                            <input id="qOpt1" type="text" placeholder="الخيار الأول" required>
+                        </div>
+                        <div class="field-group">
+                            <label for="qOpt2">الخيار 2</label>
+                            <input id="qOpt2" type="text" placeholder="الخيار الثاني" required>
+                        </div>
+                        <div class="field-group">
+                            <label for="qOpt3">الخيار 3</label>
+                            <input id="qOpt3" type="text" placeholder="الخيار الثالث" required>
+                        </div>
+                        <div class="field-group">
+                            <label for="qOpt4">الخيار 4</label>
+                            <input id="qOpt4" type="text" placeholder="الخيار الرابع" required>
+                        </div>
+                        <div class="field-group">
+                            <label for="qCorrect">رقم الإجابة الصحيحة</label>
+                            <select id="qCorrect">
+                                <option value="1">الخيار 1</option>
+                                <option value="2">الخيار 2</option>
+                                <option value="3">الخيار 3</option>
+                                <option value="4">الخيار 4</option>
+                            </select>
+                        </div>
+                    </form>
+
+                    <div class="actions-row">
+                        <button type="submit" form="quizForm" class="btn btn-teal btn-sm">
+                            <i class="fas fa-plus-circle"></i> إضافة السؤال إلى الاختبار
+                        </button>
+                    </div>
+
+                    <div id="quizzesList" class="items-list"></div>
+                </div>
+            </section>
+
+            <!-- 3. إدارة الإداريين ولكل إداري كلمة سر مستقلة -->
+            <section id="admins-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-user-plus"></i> إدارة الإداريين وكلمات السر الخاصة بكل إداري</h2>
+                    <span id="adminsLabel" class="count-label"></span>
+                </div>
+
+                <div class="panel">
+                    <form id="addAdminForm" class="fields-grid">
+                        <div class="field-group">
+                            <label for="newAdminEmail">البريد الإلكتروني للإداري</label>
+                            <input id="newAdminEmail" type="email" placeholder="example@domain.com" required>
+                        </div>
+                        <div class="field-group">
+                            <label for="newAdminPassword">كلمة السر الخاصة بهذا الإداري</label>
+                            <input id="newAdminPassword" type="text" placeholder="أدخل كلمة سر خاصة به" required>
+                        </div>
+                        <div class="field-group">
+                            <label for="newAdminName">اسم الإداري (اختياري)</label>
+                            <input id="newAdminName" type="text" placeholder="مثال: مشرف المحتوى">
+                        </div>
+                        <div class="field-group">
+                            <label for="newAdminRole">الدور الإداري</label>
+                            <select id="newAdminRole">
+                                <option value="إداري">إداري</option>
+                                <option value="مشرف محاضرات واختبارات">مشرف محاضرات واختبارات</option>
+                                <option value="مشرف عام">مشرف عام</option>
+                            </select>
+                        </div>
+                    </form>
+
+                    <div class="actions-row">
+                        <button type="submit" form="addAdminForm" class="btn btn-navy btn-sm">
+                            <i class="fas fa-user-check"></i> إضافة الإداري بكلمته السرية
+                        </button>
+                    </div>
+
+                    <div id="adminsList" class="items-list"></div>
+                </div>
+            </section>
+
+            <!-- 4. النسخ الاحتياطي JSON -->
+            <section id="settings-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-database"></i> النسخ الاحتياطي واستعادة البيانات (JSON)</h2>
+                    <span class="count-label">يتضمن الإداريين وكلمات سرهم والمحاضرات والاختبارات</span>
+                </div>
+
+                <div class="panel">
+                    <div class="field-group">
+                        <label for="backupJsonArea">نسخة احتياطية كاملة (JSON)</label>
+                        <textarea id="backupJsonArea" rows="5"></textarea>
+                    </div>
+
+                    <div class="actions-row">
+                        <button type="button" id="downloadBackupBtn" class="btn btn-teal btn-sm"><i class="fas fa-download"></i> تحميل JSON</button>
+                        <button type="button" id="importBackupBtn" class="btn btn-blue btn-sm"><i class="fas fa-upload"></i> استيراد JSON</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <footer>
+        <p>© 2027 منصة الوصول التعليمية (ACCESS PLATFORM) — لوحة إدارة المسؤولين</p>
+    </footer>
+
+    <script>
+        const ADMIN_STORE_KEY = "access_platform_admin_vault_v2";
+        const ADMIN_SESSION_KEY = "access_platform_admin_session_v2";
+        const ROOT_EMAIL = "AccessPlatform001@gmail.com";
+        const ROOT_DEFAULT_PASS = "ACCESS-2027";
+
+        function createInitialVault() {
+            return {
+                admins: [
+                    {
+                        id: "ADM-ROOT",
+                        email: ROOT_EMAIL,
+                        password: ROOT_DEFAULT_PASS,
+                        name: "المسؤول الرئيسي",
+                        role: "مشرف عام",
+                        active: true,
+                        isRoot: true
+                    }
+                ],
+                lectures: [],
+                quizzes: []
+            };
+        }
+
+        let vault = loadVault();
+        let activeSessionEmail = "";
+        let attachedPdfData = "";
+        let attachedPdfName = "";
+        let toastTimer = null;
+
+        function loadVault() {
+            try {
+                const raw = localStorage.getItem(ADMIN_STORE_KEY);
+                if (raw) {
+                    const p = JSON.parse(raw);
+                    let admins = Array.isArray(p.admins) && p.admins.length
+                        ? p.admins
+                        : createInitialVault().admins;
+
+                    const hasRoot = admins.some(a => (a.email || "").trim().toLowerCase() === ROOT_EMAIL.toLowerCase());
+                    if (!hasRoot) {
+                        admins = [
+                            {
+                                id: "ADM-ROOT",
+                                email: ROOT_EMAIL,
+                                password: p.passcode || ROOT_DEFAULT_PASS,
+                                name: "المسؤول الرئيسي",
+                                role: "مشرف عام",
+                                active: true,
+                                isRoot: true
+                            },
+                            ...admins
+                        ];
+                    }
+
+                    return {
+                        admins,
+                        lectures: Array.isArray(p.lectures) ? p.lectures : [],
+                        quizzes: Array.isArray(p.quizzes) ? p.quizzes : []
+                    };
+                }
+            } catch (_) {}
+            return createInitialVault();
+        }
+
+        function saveVault(msg) {
+            try { localStorage.setItem(ADMIN_STORE_KEY, JSON.stringify(vault)); } catch (_) {}
+            renderAll();
+            if (msg) showToast(msg);
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById("toastBanner");
+            document.getElementById("toastMessage").textContent = msg;
+            el.classList.add("show");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { el.classList.remove("show"); }, 3000);
+        }
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+
+        function handleImgFallback(imgEl) {
+            const altSrc = imgEl.getAttribute("data-alt-src");
+            if (altSrc && !imgEl.dataset.triedAlt) {
+                imgEl.dataset.triedAlt = "1";
+                imgEl.src = altSrc;
+                return;
+            }
+            imgEl.style.display = "none";
+        }
+
+        function findAdminByEmail(email) {
+            const clean = (email || "").trim().toLowerCase();
+            if (!clean) return null;
+            return vault.admins.find(a => (a.email || "").trim().toLowerCase() === clean) || null;
+        }
+
+        function setUnlocked(unlocked, email) {
+            try {
+                if (unlocked) {
+                    activeSessionEmail = email;
+                    sessionStorage.setItem(ADMIN_SESSION_KEY, email);
+                } else {
+                    activeSessionEmail = "";
+                    sessionStorage.removeItem(ADMIN_SESSION_KEY);
+                }
+            } catch (_) {}
+
+            document.getElementById("adminAuthGate").classList.toggle("hidden", unlocked);
+            document.getElementById("adminWorkspace").classList.toggle("hidden", !unlocked);
+            document.getElementById("logoutBtn").classList.toggle("hidden", !unlocked);
+            if (unlocked) renderAll();
+        }
+
+        document.getElementById("adminLoginForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const emailInput = document.getElementById("loginEmail").value.trim();
+            const passInput = document.getElementById("loginPasscode").value;
+            const errBox = document.getElementById("authErrorBox");
+
+            const matchedAdmin = findAdminByEmail(emailInput);
+
+            if (!matchedAdmin || matchedAdmin.active === false) {
+                errBox.textContent = "هذا البريد غير مسجل كإداري أو حسابه موقوف.";
+                errBox.classList.remove("hidden");
+                return;
+            }
+
+            if (passInput !== matchedAdmin.password) {
+                errBox.textContent = "كلمة السر غير صحيحة.";
+                errBox.classList.remove("hidden");
+                return;
+            }
+
+            errBox.classList.add("hidden");
+            document.getElementById("loginPasscode").value = "";
+            setUnlocked(true, matchedAdmin.email);
+            showToast(`تم تسجيل دخول ${matchedAdmin.email} بنجاح.`);
+        });
+
+        document.getElementById("logoutBtn").addEventListener("click", () => {
+            setUnlocked(false);
+            showToast("تم تسجيل الخروج.");
+        });
+
+        document.getElementById("lecPdfFile").addEventListener("change", (e) => {
+            const file = e.target.files && e.target.files[0];
+            attachedPdfData = "";
+            attachedPdfName = "";
+            if (!file) return;
+            if (file.size > 2 * 1024 * 1024) {
+                showToast("حجم ملف PDF أكبر من 2MB؛ يُفضّل وضع رابط مباشر للملف.");
+                attachedPdfName = file.name;
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => {
+                attachedPdfData = String(reader.result || "");
+                attachedPdfName = file.name;
+                showToast(`تم إرفاق ملف PDF: ${file.name}`);
+            };
+            reader.readAsDataURL(file);
+        });
+
+        document.getElementById("lectureForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const platform = document.getElementById("lecPlatform").value;
+            const title = document.getElementById("lecTitle").value.trim();
+            const videoUrl = document.getElementById("lecVideoUrl").value.trim();
+            const pdfUrl = document.getElementById("lecPdfUrl").value.trim();
+            const notes = document.getElementById("lecNotes").value.trim();
+            if (!title) return;
+
+            vault.lectures.unshift({
+                id: `LEC-${Date.now().toString().slice(-5)}`,
+                platform,
+                title,
+                videoUrl,
+                pdfUrl: pdfUrl || attachedPdfName || "",
+                pdfData: attachedPdfData || "",
+                notes
+            });
+
+            e.target.reset();
+            attachedPdfData = "";
+            attachedPdfName = "";
+            saveVault("تم حفظ المحاضرة بنجاح.");
+        });
+
+        function deleteLecture(id) {
+            vault.lectures = vault.lectures.filter(item => item.id !== id);
+            saveVault("تم حذف المحاضرة.");
+        }
+
+        document.getElementById("quizForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const platform = document.getElementById("quizPlatform").value;
+            const title = document.getElementById("quizTitle").value.trim();
+            const question = document.getElementById("qText").value.trim();
+            const options = [
+                document.getElementById("qOpt1").value.trim(),
+                document.getElementById("qOpt2").value.trim(),
+                document.getElementById("qOpt3").value.trim(),
+                document.getElementById("qOpt4").value.trim()
+            ];
+            const correctIndex = Number(document.getElementById("qCorrect").value) || 1;
+            if (!title || !question || options.some(o => !o)) return;
+
+            let quiz = vault.quizzes.find(q => q.platform === platform && q.title === title);
+            if (!quiz) {
+                quiz = {
+                    id: `QZ-${Date.now().toString().slice(-5)}`,
+                    platform,
+                    title,
+                    questions: []
+                };
+                vault.quizzes.unshift(quiz);
+            }
+
+            quiz.questions.push({
+                id: `Q-${Date.now().toString().slice(-4)}`,
+                question,
+                options,
+                correctIndex
+            });
+
+            document.getElementById("qText").value = "";
+            document.getElementById("qOpt1").value = "";
+            document.getElementById("qOpt2").value = "";
+            document.getElementById("qOpt3").value = "";
+            document.getElementById("qOpt4").value = "";
+            saveVault("تمت إضافة السؤال إلى الاختبار.");
+        });
+
+        function deleteQuiz(id) {
+            vault.quizzes = vault.quizzes.filter(q => q.id !== id);
+            saveVault("تم حذف الاختبار.");
+        }
+
+        document.getElementById("addAdminForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const email = document.getElementById("newAdminEmail").value.trim();
+            const password = document.getElementById("newAdminPassword").value;
+            const name = document.getElementById("newAdminName").value.trim() || "إداري المنصة";
+            const role = document.getElementById("newAdminRole").value;
+            if (!email || !password) return;
+
+            if (findAdminByEmail(email)) {
+                showToast("هذا البريد الإلكتروني مضاف مسبقاً في قائمة الإداريين.");
+                return;
+            }
+
+            vault.admins.push({
+                id: `ADM-${Date.now().toString().slice(-5)}`,
+                email,
+                password,
+                name,
+                role,
+                active: true,
+                isRoot: false
+            });
+
+            e.target.reset();
+            saveVault(`تمت إضافة الإداري (${email}) بكلمته السرية الخاصة.`);
+        });
+
+        function changeAdminPassword(id) {
+            const admin = vault.admins.find(a => a.id === id);
+            if (!admin) return;
+            const nextPass = prompt(`أدخل كلمة السر الجديدة الخاصة بـ (${admin.email}):`, admin.password || "");
+            if (nextPass === null) return;
+            const trimmed = nextPass.trim();
+            if (!trimmed) {
+                showToast("لا يمكن أن تكون كلمة السر فارغة.");
+                return;
+            }
+            admin.password = trimmed;
+            saveVault(`تم تحديث كلمة السر الخاصة بـ (${admin.email}).`);
+        }
+
+        function toggleAdminActive(id) {
+            const admin = vault.admins.find(a => a.id === id);
+            if (!admin || admin.isRoot) return;
+            admin.active = admin.active === false ? true : false;
+            saveVault(admin.active ? "تم تفعيل حساب الإداري." : "تم إيقاف حساب الإداري.");
+        }
+
+        function removeAdmin(id) {
+            const admin = vault.admins.find(a => a.id === id);
+            if (!admin || admin.isRoot) return;
+            vault.admins = vault.admins.filter(a => a.id !== id);
+            saveVault("تم حذف الإداري.");
+        }
+
+        function renderAll() {
+            const shownEmail = activeSessionEmail || ROOT_EMAIL;
+            document.getElementById("heroActiveEmail").textContent = shownEmail;
+            document.getElementById("topActiveAdminLabel").textContent = `الحساب: ${shownEmail}`;
+
+            const pdfCount = vault.lectures.filter(l => l.pdfUrl || l.pdfData).length;
+            const activeAdminsCount = vault.admins.filter(a => a.active !== false).length;
+
+            document.getElementById("kpiLecturesCount").textContent = `${vault.lectures.length} محاضرات`;
+            document.getElementById("kpiPdfCount").textContent = `${pdfCount} ملفات PDF`;
+            document.getElementById("kpiQuizzesCount").textContent = `${vault.quizzes.length} اختبارات`;
+            document.getElementById("kpiAdminsCount").textContent = `${activeAdminsCount} إداريين نشطين`;
+
+            document.getElementById("lecturesLabel").textContent = `إجمالي المحاضرات: ${vault.lectures.length}`;
+            document.getElementById("quizzesLabel").textContent = `إجمالي الاختبارات: ${vault.quizzes.length}`;
+            document.getElementById("adminsLabel").textContent = `إجمالي الإداريين: ${vault.admins.length}`;
+
+            const lecBox = document.getElementById("lecturesList");
+            if (!vault.lectures.length) {
+                lecBox.innerHTML = `<div class="content-item"><p>لا توجد محاضرات مضافة بعد.</p></div>`;
+            } else {
+                lecBox.innerHTML = vault.lectures.map(l => `
+                    <div class="content-item">
+                        <div>
+                            <div class="meta-chips">
+                                <span class="chip">${escapeHtml(l.platform)}</span>
+                                ${l.videoUrl ? `<span class="chip">فيديو مضاف</span>` : ""}
+                                ${l.pdfUrl || l.pdfData ? `<span class="chip">PDF: ${escapeHtml(l.pdfUrl || "ملف مرفق")}</span>` : ""}
+                            </div>
+                            <strong>${escapeHtml(l.title)}</strong>
+                            ${l.notes ? `<p>${escapeHtml(l.notes)}</p>` : ""}
+                            <div class="actions-row" style="margin-top:8px;">
+                                ${l.videoUrl ? `<a href="${escapeHtml(l.videoUrl)}" target="_blank" rel="noopener" class="btn btn-blue btn-sm"><i class="fas fa-play"></i> فتح الفيديو</a>` : ""}
+                                ${l.pdfData ? `<a href="${l.pdfData}" download="${escapeHtml(l.pdfUrl || "lecture.pdf")}" class="btn btn-secondary btn-sm"><i class="fas fa-file-pdf"></i> تحميل PDF</a>` : (l.pdfUrl && /^https?:\/\//i.test(l.pdfUrl) ? `<a href="${escapeHtml(l.pdfUrl)}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm"><i class="fas fa-file-pdf"></i> فتح PDF</a>` : "")}
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="deleteLecture('${escapeHtml(l.id)}')"><i class="fas fa-trash"></i> حذف</button>
+                    </div>
+                `).join("");
+            }
+
+            const qzBox = document.getElementById("quizzesList");
+            if (!vault.quizzes.length) {
+                qzBox.innerHTML = `<div class="content-item"><p>لا توجد اختبارات مضافة بعد.</p></div>`;
+            } else {
+                qzBox.innerHTML = vault.quizzes.map(q => {
+                    const qsHtml = (q.questions || []).map((item, idx) => `
+                        <li style="margin-top:6px;">
+                            <strong>س${idx + 1}: ${escapeHtml(item.question)}</strong>
+                            <div style="font-size:0.82rem;color:var(--ink-secondary);">
+                                الخيارات: ${item.options.map((op, i) => `${i + 1}) ${escapeHtml(op)}`).join(" • ")}
+                                — <span style="color:var(--adm-teal);font-weight:700;">الصحيح: الخيار ${item.correctIndex}</span>
+                            </div>
+                        </li>
+                    `).join("");
+
+                    return `
+                        <div class="content-item">
+                            <div style="flex:1;">
+                                <div class="meta-chips">
+                                    <span class="chip">${escapeHtml(q.platform)}</span>
+                                    <span class="chip">${(q.questions || []).length} أسئلة</span>
+                                </div>
+                                <strong>${escapeHtml(q.title)}</strong>
+                                <ul style="padding-right:1.15rem;margin-top:4px;">${qsHtml}</ul>
+                            </div>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="deleteQuiz('${escapeHtml(q.id)}')"><i class="fas fa-trash"></i> حذف</button>
+                        </div>
+                    `;
+                }).join("");
+            }
+
+            const admBox = document.getElementById("adminsList");
+            admBox.innerHTML = vault.admins.map(a => {
+                const isActive = a.active !== false;
+                return `
+                    <div class="content-item">
+                        <div>
+                            <div class="meta-chips">
+                                <span class="chip">${escapeHtml(a.role || "إداري")}</span>
+                                <span class="chip ${isActive ? "" : "chip-muted"}">${isActive ? "نشط" : "موقوف"}</span>
+                                <span class="chip">كلمة السر: ${escapeHtml(a.password || "")}</span>
+                            </div>
+                            <strong>${escapeHtml(a.email)}</strong>
+                            <p>${escapeHtml(a.name || "إداري المنصة")}</p>
+                        </div>
+                        <div class="actions-row">
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="changeAdminPassword('${escapeHtml(a.id)}')">
+                                <i class="fas fa-key"></i> تغيير كلمة السر
+                            </button>
+                            ${a.isRoot ? `<span class="chip">المسؤول الأساسي</span>` : `
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="toggleAdminActive('${escapeHtml(a.id)}')">
+                                    ${isActive ? "إيقاف" : "تفعيل"}
+                                </button>
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="removeAdmin('${escapeHtml(a.id)}')">
+                                    <i class="fas fa-trash"></i> حذف
+                                </button>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            document.getElementById("backupJsonArea").value = JSON.stringify(vault, null, 2);
+        }
+
+        document.getElementById("downloadBackupBtn").addEventListener("click", () => {
+            const blob = new Blob([JSON.stringify(vault, null, 2)], { type: "application/json;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "access-platform-vault-backup.json";
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("تم تنزيل ملف النسخة الاحتياطية JSON.");
+        });
+
+        document.getElementById("importBackupBtn").addEventListener("click", () => {
+            try {
+                const parsed = JSON.parse(document.getElementById("backupJsonArea").value);
+                if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.admins)) {
+                    showToast("صيغة JSON غير صحيحة.");
+                    return;
+                }
+                vault = {
+                    admins: parsed.admins.length ? parsed.admins : createInitialVault().admins,
+                    lectures: Array.isArray(parsed.lectures) ? parsed.lectures : [],
+                    quizzes: Array.isArray(parsed.quizzes) ? parsed.quizzes : []
+                };
+                saveVault("تم استيراد بيانات النسخة الاحتياطية بنجاح.");
+            } catch (_) {
+                showToast("تعذر قراءة JSON؛ تأكد من صحة التنسيق.");
+            }
+        });
+
+        let savedEmail = "";
+        try { savedEmail = sessionStorage.getItem(ADMIN_SESSION_KEY) || ""; } catch (_) {}
+        const restoredAdmin = findAdminByEmail(savedEmail);
+        if (restoredAdmin && restoredAdmin.active !== false) {
+            setUnlocked(true, restoredAdmin.email);
+        } else {
+            setUnlocked(false);
+        }
+    </script>
+</body>
+</html>

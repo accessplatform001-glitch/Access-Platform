@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة S.I.D | تطوير الذات وتنمية القدرات التعليمية - قسم التنمية لمنصة الوصول</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* هوية مستلهمة مباشرة من شعار S.I.D */
+            --sid-navy: #0a2440;
+            --sid-navy-hover: #10365e;
+            --sid-blue: #1494e6;
+            --sid-blue-hover: #0d79c0;
+            --sid-blue-soft: #e7f4fd;
+            --sid-cyan: #24b0f0;
+            --sid-teal: #0b8477;
+            --sid-teal-hover: #08675d;
+            --sid-teal-soft: #e3f5f3;
+
+            --bg-canvas: #f4f8fb;
+            --bg-surface: #ffffff;
+            --bg-subtle: #e9f1f7;
+
+            --ink-primary: #0f2438;
+            --ink-secondary: #486178;
+            --ink-muted: #6c8398;
+
+            --line-soft: #dce7f0;
+            --line-strong: #bfd3e3;
+
+            --r-xs: 6px;
+            --r-sm: 10px;
+            --r-md: 14px;
+            --r-lg: 18px;
+
+            --elev-1: 0 1px 3px rgba(10, 36, 64, 0.04), 0 1px 2px rgba(10, 36, 64, 0.03);
+            --elev-2: 0 8px 22px rgba(20, 148, 230, 0.09);
+            --elev-3: 0 16px 36px rgba(10, 36, 64, 0.13);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Tajawal', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background-color: var(--bg-canvas);
+            color: var(--ink-primary);
+            line-height: 1.72;
+            font-size: 16px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a { color: inherit; text-decoration: none; }
+        .hidden { display: none !important; }
+
+        :focus-visible {
+            outline: 2px solid var(--sid-blue);
+            outline-offset: 2px;
+        }
+
+        /* إشعار عائم */
+        .toast-banner {
+            position: fixed;
+            top: 82px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-10px);
+            width: min(540px, 92%);
+            background: rgba(10, 36, 64, 0.96);
+            backdrop-filter: blur(12px);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: var(--r-md);
+            padding: 0.85rem 1.15rem;
+            box-shadow: var(--elev-3);
+            z-index: 2500;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.24s ease, transform 0.24s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+        .toast-banner.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .toast-banner i { color: var(--sid-cyan); }
+
+        /* الشريط العلوي */
+        .topbar {
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--line-soft);
+            padding: 0.72rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+        .brand img {
+            width: 44px;
+            height: 44px;
+            border-radius: var(--r-sm);
+            object-fit: contain;
+            background: var(--bg-surface);
+            border: 1px solid var(--line-soft);
+            padding: 2px;
+        }
+        .brand-meta { display: grid; line-height: 1.25; }
+        .brand-meta strong { font-size: 1.02rem; font-weight: 800; color: var(--sid-navy); }
+        .brand-meta span { font-size: 0.71rem; font-weight: 700; color: var(--sid-blue); letter-spacing: 0.5px; }
+
+        .topbar-nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+        /* الأزرار */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 0.58rem 1.15rem;
+            border-radius: var(--r-sm);
+            font-weight: 700;
+            font-size: 0.87rem;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+            white-space: nowrap;
+        }
+        .btn-sm { padding: 0.42rem 0.86rem; font-size: 0.81rem; border-radius: var(--r-xs); }
+
+        .btn-blue { background: var(--sid-blue); color: #fff; }
+        .btn-blue:hover { background: var(--sid-blue-hover); }
+
+        .btn-navy { background: var(--sid-navy); color: #fff; }
+        .btn-navy:hover { background: var(--sid-navy-hover); }
+
+        .btn-teal { background: var(--sid-teal); color: #fff; }
+        .btn-teal:hover { background: var(--sid-teal-hover); }
+
+        .btn-secondary {
+            background: var(--bg-surface);
+            color: var(--ink-primary);
+            border-color: var(--line-strong);
+        }
+        .btn-secondary:hover {
+            background: var(--sid-blue-soft);
+            border-color: var(--sid-blue);
+            color: var(--sid-blue);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--ink-secondary);
+        }
+        .btn-ghost:hover {
+            background: var(--bg-subtle);
+            color: var(--sid-navy);
+        }
+
+        /* الترويسة */
+        .hero-section {
+            background: linear-gradient(145deg, var(--sid-navy) 0%, #0e4673 55%, var(--sid-blue) 100%);
+            color: #fff;
+            padding: 3.2rem 1.25rem 5rem;
+        }
+
+        .container {
+            max-width: 1220px;
+            margin: 0 auto;
+            padding: 0 1.25rem;
+        }
+
+        .hero-inner {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .hero-emblem {
+            width: 96px;
+            height: 96px;
+            border-radius: 50%;
+            object-fit: contain;
+            background: #ffffff;
+            padding: 5px;
+            border: 3px solid rgba(255, 255, 255, 0.9);
+            box-shadow: var(--elev-3);
+            flex-shrink: 0;
+        }
+
+        .hero-copy { max-width: 790px; }
+
+        .hero-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            color: #ffffff;
+            padding: 4px 13px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .hero-section h1 {
+            font-size: clamp(1.55rem, 3.1vw, 2.3rem);
+            font-weight: 800;
+            line-height: 1.28;
+            margin-bottom: 6px;
+        }
+
+        .hero-tagline {
+            color: #d4efff;
+            font-size: 0.96rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .hero-section p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.94rem;
+            margin-bottom: 18px;
+        }
+
+        .hero-cta { display: flex; gap: 10px; flex-wrap: wrap; }
+
+        /* المحتوى الرئيسي */
+        .page-body {
+            margin-top: -2.6rem;
+            padding-bottom: 4rem;
+            position: relative;
+            z-index: 4;
+        }
+
+        .kpi-bar {
+            background: var(--bg-surface);
+            border: 1px solid var(--line-soft);
+            border-radius: var(--r-lg);
+            padding: 1.05rem 1.35rem;
+            box-shadow: var(--elev-2);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2.2rem;
+        }
+
+        .kpi-card { display: flex; align-items: center; gap: 12px; }
+        .kpi-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: var(--r-sm);
+            background: var(--sid-blue-soft);
+            color: var(--sid-blue);
+            display: grid;
+            place-items: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+        .kpi-card strong { display: block; font-size: 1.04rem; font-weight: 800; color: var(--sid-navy); line-height: 1.25; }
+        .kpi-card span { font-size: 0.78rem; color: var(--ink-muted); }
+
+        section { padding: 1.45rem 0; }
+
+        .section-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 1.15rem;
+            padding-bottom: 0.65rem;
+            border-bottom: 1px solid var(--line-soft);
+        }
+        .section-header h2 {
+            font-size: 1.26rem;
+            font-weight: 800;
+            color: var(--sid-navy);
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+        .section-header h2 i { color: var(--sid-blue); font-size: 1.04rem; }
+        .section-header .count-label { font-size: 0.84rem; font-weight: 600; color: var(--ink-secondary); }
+
+        /* فلاتر المسارات والبحث */
+        .filter-cluster { display: grid; gap: 0.85rem; margin-bottom: 1.25rem; }
+
+        .track-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+        .track-pill {
+            background: var(--bg-surface);
+            border: 1px solid var(--line-strong);
+            color: var(--ink-secondary);
+            padding: 0.44rem 0.95rem;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+        .track-pill:hover { border-color: var(--sid-blue); color: var(--sid-blue); }
+        .track-pill.active {
+            background: var(--sid-blue);
+            color: #fff;
+            border-color: var(--sid-blue);
+        }
+
+        .toolbar-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 240px;
+        }
+        .search-box i {
+            position: absolute;
+            right: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--ink-muted);
+            font-size: 0.88rem;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 0.6rem 2.35rem 0.6rem 0.95rem;
+            border-radius: var(--r-sm);
+            border: 1px solid var(--line-strong);
+            background: var(--bg-surface);
+            color: var(--ink-primary);
+            font-size: 0.88rem;
+        }
+        .search-box input:focus {
+            border-color: var(--sid-blue);
+            box-shadow: 0 0 0 3px rgba(20, 148, 230, 0.14);
+        }
+
+        /* شبكة البرامج والمسارات */
+        .programs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(312px, 1fr));
+            gap: 1.15rem;
+        }
+
+        .program-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--line-soft);
+            border-top: 3px solid var(--sid-blue);
+            border-radius: var(--r-md);
+            padding: 1.3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 14px;
+            box-shadow: var(--elev-1);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .program-card:hover {
+            border-color: var(--line-strong);
+            box-shadow: var(--elev-2);
+        }
+
+        .card-meta-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .badge-track {
+            display: inline-block;
+            background: var(--sid-blue-soft);
+            color: var(--sid-blue);
+            font-size: 0.73rem;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: var(--r-xs);
+        }
+
+        .badge-mode {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--ink-muted);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .program-card h3 {
+            font-size: 1.04rem;
+            font-weight: 800;
+            color: var(--sid-navy);
+            line-height: 1.42;
+            margin-bottom: 6px;
+        }
+
+        .program-card p {
+            font-size: 0.86rem;
+            color: var(--ink-secondary);
+            margin-bottom: 8px;
+        }
+
+        .topics-trigger {
+            background: none;
+            border: none;
+            color: var(--sid-blue);
+            font-size: 0.81rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 2px 0;
+        }
+        .topics-trigger:hover { color: var(--sid-navy); }
+
+        .topics-list {
+            margin-top: 8px;
+            padding: 0.75rem 1.25rem 0.75rem 0.8rem;
+            background: var(--bg-canvas);
+            border: 1px solid var(--line-soft);
+            border-radius: var(--r-sm);
+            font-size: 0.81rem;
+            color: var(--ink-secondary);
+            display: grid;
+            gap: 4px;
+        }
+
+        .program-card-footer {
+            border-top: 1px solid var(--line-soft);
+            padding-top: 12px;
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+        .program-card-footer .btn-blue { flex: 1; }
+
+        /* بطاقات الرؤية والرسالة والنماذج */
+        .surface-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 1.1rem;
+        }
+        .surface-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--line-soft);
+            border-radius: var(--r-md);
+            padding: 1.35rem;
+            box-shadow: var(--elev-1);
+            display: grid;
+            gap: 8px;
+        }
+        .surface-card h3 {
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--sid-navy);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .surface-card h3 i { color: var(--sid-blue); font-size: 0.92rem; }
+        .surface-card p, .surface-card li { font-size: 0.88rem; color: var(--ink-secondary); }
+        .surface-card ul { padding-right: 1.15rem; display: grid; gap: 4px; }
+
+        .form-panel {
+            background: var(--bg-surface);
+            border: 1px solid var(--line-soft);
+            border-radius: var(--r-md);
+            padding: 1.5rem;
+            box-shadow: var(--elev-1);
+            display: grid;
+            gap: 14px;
+        }
+        .fields-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+            gap: 14px;
+        }
+        .field-group { display: grid; gap: 5px; }
+        .field-group label { font-size: 0.84rem; font-weight: 700; color: var(--sid-navy); }
+        .field-group input, .field-group select, .form-panel textarea {
+            width: 100%;
+            padding: 0.6rem 0.88rem;
+            border-radius: var(--r-sm);
+            border: 1px solid var(--line-strong);
+            background: var(--bg-surface);
+            color: var(--ink-primary);
+            font-size: 0.88rem;
+        }
+        .field-group input:focus, .field-group select:focus, .form-panel textarea:focus {
+            border-color: var(--sid-blue);
+            box-shadow: 0 0 0 3px rgba(20, 148, 230, 0.14);
+        }
+
+        .consent-line {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            font-size: 0.84rem;
+            color: var(--ink-secondary);
+        }
+        .consent-line input { margin-top: 5px; accent-color: var(--sid-blue); }
+
+        .channels-group { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+        footer {
+            background: var(--sid-navy);
+            color: rgba(255, 255, 255, 0.84);
+            text-align: center;
+            padding: 1.8rem 1rem;
+            margin-top: 2rem;
+            font-size: 0.88rem;
+            border-top: 3px solid var(--sid-blue);
+        }
+    </style>
+</head>
+<body>
+    <div id="toastBanner" class="toast-banner" role="status" aria-live="polite">
+        <i class="fas fa-info-circle"></i>
+        <span id="toastMessage">تم تحديث الاختيار بنجاح.</span>
+    </div>
+
+    <nav class="topbar" aria-label="التنقل العلوي">
+        <a href="index.html" class="brand">
+            <img src="img/170128.png" data-alt-src="170128.png" onerror="handleImgFallback(this)" alt="شعار منصة S.I.D | تطوير الذات وتنمية القدرات التعليمية">
+            <div class="brand-meta">
+                <strong>منصة S.I.D لتطوير الذات</strong>
+                <span>S.I.D • قسم التنمية لمنصة الوصول</span>
+            </div>
+        </a>
+        <div class="topbar-nav">
+            <a href="index.html" class="btn btn-ghost btn-sm"><i class="fas fa-arrow-right"></i> البوابة الرئيسية</a>
+            <a href="#programs" class="btn btn-ghost btn-sm">المسارات والبرامج</a>
+            <a href="#about" class="btn btn-ghost btn-sm">عن المنصة</a>
+            <a href="#enroll" class="btn btn-ghost btn-sm">التسجيل</a>
+            <a href="#contact" class="btn btn-secondary btn-sm">القنوات</a>
+        </div>
+    </nav>
+
+    <header class="hero-section">
+        <div class="container hero-inner">
+            <img src="img/170128.png" data-alt-src="170128.png" onerror="handleImgFallback(this)" class="hero-emblem" alt="شعار منصة S.I.D لتطوير الذات وتنمية القدرات التعليمية">
+            <div class="hero-copy">
+                <span class="hero-kicker"><i class="fas fa-seedling"></i> قسم التنمية لمنصة الوصول التعليمية (ACCESS PLATFORM)</span>
+                <h1>منصة S.I.D — تطوير الذات وتنمية القدرات التعليمية</h1>
+                <div class="hero-tagline">Self &amp; Instructional Development • مسارك للنمو والتميّز</div>
+                <p>
+                    منصة متخصصة في تطوير الذات وصقل المهارات الشخصية والمهنية وتنمية القدرات التعليمية والرقمية للطلاب والخريجين والباحثين عن التقدم العملي المنظّم.
+                </p>
+                <div class="hero-cta">
+                    <a href="#programs" class="btn btn-blue"><i class="fas fa-compass"></i> استكشاف المسارات والبرامج</a>
+                    <a href="#enroll" class="btn btn-secondary" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.32);"><i class="fab fa-whatsapp"></i> التسجيل عبر واتساب</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container page-body">
+        <div class="kpi-bar" aria-label="مؤشرات المنصة">
+            <div class="kpi-card">
+                <div class="kpi-icon"><i class="fas fa-layer-group"></i></div>
+                <div><strong>4 مسارات تنموية</strong><span>ذاتية، تعليمية، رقمية، ومهارية</span></div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon"><i class="fas fa-laptop-code"></i></div>
+                <div><strong>تعلم تطبيقي مرن</strong><span>ورش ودورات عملية قابلة للتطبيق</span></div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon"><i class="fas fa-user-check"></i></div>
+                <div><strong>متابعة وتوجيه</strong><span>بناء قدرات خطوة بخطوة</span></div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon"><i class="fas fa-award"></i></div>
+                <div><strong>إتمام معتمد</strong><span>توثيق حضور وإنجاز المتدرب</span></div>
+            </div>
+        </div>
+
+        <section id="programs">
+            <div class="section-header">
+                <h2><i class="fas fa-project-diagram"></i> المسارات والبرامج التدريبية</h2>
+                <span id="programsCount" class="count-label"></span>
+            </div>
+
+            <div class="filter-cluster">
+                <div class="track-pills" id="trackPills" role="tablist" aria-label="تصفية حسب المسار">
+                    <button type="button" class="track-pill active" data-track="ALL">جميع المسارات</button>
+                    <button type="button" class="track-pill" data-track="تطوير الذات والمهارات">تطوير الذات والمهارات</button>
+                    <button type="button" class="track-pill" data-track="القدرات التعليمية والبحثية">القدرات التعليمية والبحثية</button>
+                    <button type="button" class="track-pill" data-track="المهارات الرقمية والإنتاجية">المهارات الرقمية والإنتاجية</button>
+                    <button type="button" class="track-pill" data-track="القيادة والعمل الجماعي">القيادة والعمل الجماعي</button>
+                </div>
+
+                <div class="toolbar-row">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input id="programSearch" type="search" placeholder="ابحث باسم البرنامج، المهارة، أو المحور التنموي...">
+                    </div>
+                    <button type="button" id="resetProgramsBtn" class="btn btn-secondary btn-sm">إظهار الكل</button>
+                </div>
+            </div>
+
+            <div id="programsGrid" class="programs-grid"></div>
+        </section>
+
+        <section id="about">
+            <div class="section-header">
+                <h2><i class="fas fa-bullseye"></i> الرؤية والرسالة والأهداف</h2>
+                <span class="count-label">قسم التنمية لمنصة الوصول التعليمية</span>
+            </div>
+
+            <div class="surface-grid">
+                <article class="surface-card">
+                    <h3><i class="fas fa-eye"></i> الرؤية</h3>
+                    <p>
+                        أن تكون منصة S.I.D مرجعًا عمليًا وموثوقًا في تطوير الذات وتنمية القدرات التعليمية والمهنية، وتمكين الأفراد من بناء أثر مستدام في دراستهم وعملهم.
+                    </p>
+                </article>
+
+                <article class="surface-card">
+                    <h3><i class="fas fa-paper-plane"></i> الرسالة</h3>
+                    <p>
+                        تقديم برامج وورش تدريبية تطبيقية مبسطة ومنظمة تجمع بين الوعي الذاتي والمنهجية التعليمية والأدوات الحديثة بأساليب مرنة وميسّرة.
+                    </p>
+                </article>
+
+                <article class="surface-card">
+                    <h3><i class="fas fa-check-circle"></i> محاور التركيز</h3>
+                    <ul>
+                        <li>تنظيم الوقت، الانضباط الذاتي، وبناء العادات الفعّالة.</li>
+                        <li>أساليب المذاكرة الفعّالة، إعداد العروض، والبحث والتعلم الذاتي.</li>
+                        <li>توظيف الأدوات الرقمية والذكاء الاصطناعي في الإنتاجية والتعلم.</li>
+                    </ul>
+                </article>
+            </div>
+        </section>
+
+        <section id="enroll">
+            <div class="section-header">
+                <h2><i class="fab fa-whatsapp"></i> التسجيل المباشر عبر واتساب</h2>
+                <span class="count-label">تُرسل طلبات التسجيل إلى واتساب منصة الوصول الأم</span>
+            </div>
+
+            <div class="form-panel">
+                <form id="sidWaForm" class="fields-grid">
+                    <div class="field-group">
+                        <label for="sidProgramSelect">اختر المسار أو البرنامج</label>
+                        <select id="sidProgramSelect"></select>
+                    </div>
+                    <div class="field-group">
+                        <label for="sidFullName">الاسم الكامل</label>
+                        <input id="sidFullName" type="text" placeholder="مثال: سارة محمود حسن" required>
+                    </div>
+                    <div class="field-group">
+                        <label for="sidGoal">الهدف الرئيسي من البرنامج</label>
+                        <input id="sidGoal" type="text" placeholder="تطوير الذات / مهارات الدراسة / الإنتاجية" required>
+                    </div>
+                    <div class="field-group">
+                        <label for="sidPhone">رقم واتساب</label>
+                        <input id="sidPhone" type="tel" placeholder="أدخل رقمك للتواصل معك" required>
+                    </div>
+                </form>
+
+                <label class="consent-line">
+                    <input id="sidSharedCheck" type="checkbox" checked>
+                    <span>أؤكد مشاركة إعلان البرنامج وسأرفق إثبات المشاركة أو بيانات التسجيل المطلوبة عند الإرسال.</span>
+                </label>
+
+                <div class="field-group">
+                    <label for="sidWaOutput">نص الرسالة الجاهزة للإرسال</label>
+                    <textarea id="sidWaOutput" rows="7" readonly></textarea>
+                </div>
+
+                <div class="channels-group">
+                    <button type="button" id="copySidWaBtn" class="btn btn-navy"><i class="far fa-copy"></i> نسخ الرسالة</button>
+                    <a id="openSidWaBtn" href="#" target="_blank" rel="noopener" class="btn btn-teal"><i class="fab fa-whatsapp"></i> إرسال عبر واتساب</a>
+                    <span id="sidCopyStatus" style="font-size:0.85rem;color:var(--sid-teal);font-weight:700;"></span>
+                </div>
+            </div>
+        </section>
+
+        <section id="contact">
+            <div class="section-header">
+                <h2><i class="fas fa-share-alt"></i> التواصل والمتابعة</h2>
+                <span class="count-label">منصة S.I.D — قسم التنمية لمنصة الوصول</span>
+            </div>
+
+            <div class="form-panel">
+                <p style="color:var(--ink-secondary);font-size:0.92rem;">
+                    للتسجيل في برامج تطوير الذات وتنمية القدرات أو الاستفسار المباشر عبر واتساب منصة الوصول التعليمية:
+                </p>
+                <div class="channels-group">
+                    <a id="directSidWaBtn" href="#" target="_blank" rel="noopener" class="btn btn-teal btn-sm"><i class="fab fa-whatsapp"></i> واتساب التسجيل (منصة الوصول)</a>
+                    <a href="index.html" class="btn btn-secondary btn-sm"><i class="fas fa-home"></i> العودة إلى بوابة منصة الوصول</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>© 2027 منصة S.I.D لتطوير الذات وتنمية القدرات التعليمية — قسم التنمية لمنصة الوصول التعليمية (ACCESS PLATFORM)</p>
+    </footer>
+
+    <script>
+        const ACCESS_MAIN_WHATSAPP = "249926026916";
+
+        const SID_PROGRAMS = [
+            {
+                id: "SID-SD-01",
+                track: "تطوير الذات والمهارات",
+                title: "إدارة الوقت وبناء العادات الفعّالة",
+                mode: "تطبيقي • أونلاين",
+                desc: "منهجية عملية لتنظيم الأولويات، التغلب على التسويف، وبناء نظام يومي مستدام.",
+                topics: ["مصفوفة الأولويات وتخطيط الأسبوع", "تجاوز التسويف وتشتت الانتباه", "تثبيت العادات الإيجابية ومراجعتها"]
+            },
+            {
+                id: "SID-SD-02",
+                track: "تطوير الذات والمهارات",
+                title: "الثقة بالنفس والذكاء العاطفي والتواصل",
+                mode: "ورشة عملية",
+                desc: "تنمية الوعي الذاتي، ضبط الانفعالات، ومهارات الحوار والإقناع في البيئات الدراسية والمهنية.",
+                topics: ["الوعي الذاتي وتقدير الذات الواقعي", "إدارة الضغوط والانفعالات", "مهارات الإنصات والحوار الفعّال"]
+            },
+            {
+                id: "SID-ED-01",
+                track: "القدرات التعليمية والبحثية",
+                title: "استراتيجيات التعلم الذاتي والمذاكرة الفعّالة",
+                mode: "برنامج تدريبي",
+                desc: "أساليب الفهم العميق، التلخيص الذكي، والاستعداد المنظم للاختبارات والمشاريع العلمية.",
+                topics: ["التعلم النشط والاسترجاع المباعد", "تدوين الملاحظات والخرائط الذهنية", "إدارة المذاكرة قبل الامتحانات"]
+            },
+            {
+                id: "SID-ED-02",
+                track: "القدرات التعليمية والبحثية",
+                title: "مهارات الإلقاء والعرض والبحث العلمي",
+                mode: "ورشة مهارية",
+                desc: "بناء العروض التقديمية الواضحة، التحدث بثقة أمام الجمهور، وأساسيات جمع وتنظيم المعلومات.",
+                topics: ["هيكلة العرض التقديمي المؤثر", "لغة الجسد ونبرة الصوت والثقة", "تنظيم المصادر والبحث المنهجي"]
+            },
+            {
+                id: "SID-DG-01",
+                track: "المهارات الرقمية والإنتاجية",
+                title: "الأدوات الرقمية والذكاء الاصطناعي في التعليم",
+                mode: "تطبيقي • عملي",
+                desc: "توظيف التطبيقات السحابية وهندسة الأوامر بذكاء لتسريع الدراسة وتنظيم المشاريع.",
+                topics: ["إدارة الملفات والمهام رقميًا", "أساسيات صياغة الأوامر الفعّالة", "ضوابط الاستخدام الأخلاقي والتحقق من المعلومة"]
+            },
+            {
+                id: "SID-LD-01",
+                track: "القيادة والعمل الجماعي",
+                title: "قيادة الفرق والعمل التعاوني وحل المشكلات",
+                mode: "برنامج تطويري",
+                desc: "تنمية روح المبادرة، توزيع الأدوار، واتخاذ القرار المنطقي لحل التحديات العملية.",
+                topics: ["خصائص القائد الفعّال في الفرق الطلابية والمشاريع", "منهجية تحليل المشكلات واتخاذ القرار", "بناء روح الفريق ومتابعة التنفيذ"]
+            }
+        ];
+
+        let currentTrack = "ALL";
+        let toastTimer = null;
+
+        function showToast(msg) {
+            const el = document.getElementById("toastBanner");
+            document.getElementById("toastMessage").textContent = msg;
+            el.classList.add("show");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { el.classList.remove("show"); }, 3200);
+        }
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+
+        function handleImgFallback(imgEl) {
+            const altSrc = imgEl.getAttribute("data-alt-src");
+            if (altSrc && !imgEl.dataset.triedAlt) {
+                imgEl.dataset.triedAlt = "1";
+                imgEl.src = altSrc;
+                return;
+            }
+            imgEl.style.display = "none";
+        }
+
+        function buildWaUrl(text) {
+            return `https://wa.me/${ACCESS_MAIN_WHATSAPP}?text=${encodeURIComponent(text)}`;
+        }
+
+        function copyText(text, onDone) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(onDone).catch(() => fallbackCopy(text, onDone));
+            } else {
+                fallbackCopy(text, onDone);
+            }
+        }
+
+        function fallbackCopy(text, onDone) {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); } catch (_) {}
+            document.body.removeChild(ta);
+            if (onDone) onDone();
+        }
+
+        function toggleTopics(btn, listId) {
+            const listEl = document.getElementById(listId);
+            if (!listEl) return;
+            const isHidden = listEl.classList.toggle("hidden");
+            btn.innerHTML = isHidden
+                ? `<i class="fas fa-chevron-down"></i> عرض المحاور`
+                : `<i class="fas fa-chevron-up"></i> إخفاء المحاور`;
+        }
+
+        function renderPrograms() {
+            const q = document.getElementById("programSearch").value.trim().toLowerCase();
+            const filtered = SID_PROGRAMS.filter(p => {
+                const matchTrack = currentTrack === "ALL" || p.track === currentTrack;
+                const hay = `${p.title} ${p.track} ${p.mode} ${p.desc} ${(p.topics || []).join(" ")}`.toLowerCase();
+                return matchTrack && (!q || hay.includes(q));
+            });
+
+            document.getElementById("programsCount").textContent = `المعروض: ${filtered.length} من ${SID_PROGRAMS.length} برنامجًا`;
+            const grid = document.getElementById("programsGrid");
+
+            if (!filtered.length) {
+                grid.innerHTML = `<div class="program-card"><p style="color:var(--ink-secondary);">لا توجد برامج مطابقة للبحث أو التصفية الحالية.</p></div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(p => {
+                const listId = `topics_${p.id}`;
+                const topicsHtml = (p.topics || []).map(t => `<li>${escapeHtml(t)}</li>`).join("");
+                const quickMsg = `السلام عليكم، أرغب بالتسجيل في برنامج (${p.title}) — منصة S.I.D | قسم التنمية لمنصة الوصول`;
+                return `
+                    <article class="program-card">
+                        <div>
+                            <div class="card-meta-top">
+                                <span class="badge-track">${escapeHtml(p.track)}</span>
+                                <span class="badge-mode"><i class="far fa-clock"></i> ${escapeHtml(p.mode)}</span>
+                            </div>
+                            <h3>${escapeHtml(p.title)}</h3>
+                            <p>${escapeHtml(p.desc)}</p>
+                            <button type="button" class="topics-trigger" onclick="toggleTopics(this, '${listId}')">
+                                <i class="fas fa-chevron-down"></i> عرض المحاور
+                            </button>
+                            <ul id="${listId}" class="topics-list hidden">${topicsHtml}</ul>
+                        </div>
+                        <div class="program-card-footer">
+                            <a href="${buildWaUrl(quickMsg)}" target="_blank" rel="noopener" class="btn btn-blue btn-sm">
+                                <i class="fab fa-whatsapp"></i> تسجيل مباشر
+                            </a>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="selectProgramForEnroll('${escapeHtml(p.id)}')">
+                                تخصيص الرسالة
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+        }
+
+        function populateProgramSelect() {
+            document.getElementById("sidProgramSelect").innerHTML = SID_PROGRAMS.map(p =>
+                `<option value="${escapeHtml(p.id)}">${escapeHtml(p.title)} (${escapeHtml(p.track)})</option>`
+            ).join("");
+            updateSidWaMessage();
+        }
+
+        function selectProgramForEnroll(id) {
+            document.getElementById("sidProgramSelect").value = id;
+            updateSidWaMessage();
+            document.getElementById("enroll").scrollIntoView({ behavior: "smooth" });
+            showToast("تم اختيار البرنامج في نموذج التسجيل.");
+        }
+
+        function updateSidWaMessage() {
+            const id = document.getElementById("sidProgramSelect").value;
+            const prog = SID_PROGRAMS.find(item => item.id === id) || SID_PROGRAMS[0];
+            const name = document.getElementById("sidFullName").value.trim() || "[الاسم الكامل]";
+            const goal = document.getElementById("sidGoal").value.trim() || "[الهدف من البرنامج]";
+            const phone = document.getElementById("sidPhone").value.trim() || "[رقم واتساب]";
+            const shared = document.getElementById("sidSharedCheck").checked;
+
+            const msg = [
+                "السلام عليكم ورحمة الله وبركاته،",
+                `أرغب بالتسجيل في: ${prog.title}`,
+                `المسار: ${prog.track} — النمط: ${prog.mode}`,
+                "المنصة: منصة S.I.D لتطوير الذات وتنمية القدرات التعليمية | قسم التنمية لمنصة الوصول",
+                `الاسم: ${name}`,
+                `الهدف: ${goal}`,
+                `رقم واتساب: ${phone}`,
+                shared ? "مشاركة الإعلان: تم تأكيد المشاركة وسأرفق الإثبات المطلوب." : "مشاركة الإعلان: سأرفق إثبات المشاركة عند الإرسال."
+            ].join("\n");
+
+            document.getElementById("sidWaOutput").value = msg;
+            document.getElementById("openSidWaBtn").href = buildWaUrl(msg);
+        }
+
+        document.querySelectorAll(".track-pill").forEach(btn => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll(".track-pill").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                currentTrack = btn.getAttribute("data-track");
+                renderPrograms();
+            });
+        });
+
+        document.getElementById("directSidWaBtn").href = buildWaUrl(
+            "السلام عليكم، أرغب بالاستفسار والتسجيل في برامج منصة S.I.D لتطوير الذات وتنمية القدرات — منصة الوصول التعليمية"
+        );
+
+        document.getElementById("programSearch").addEventListener("input", renderPrograms);
+        document.getElementById("resetProgramsBtn").addEventListener("click", () => {
+            currentTrack = "ALL";
+            document.querySelectorAll(".track-pill").forEach(b => b.classList.toggle("active", b.getAttribute("data-track") === "ALL"));
+            document.getElementById("programSearch").value = "";
+            renderPrograms();
+        });
+
+        ["sidProgramSelect", "sidFullName", "sidGoal", "sidPhone", "sidSharedCheck"].forEach(id => {
+            document.getElementById(id).addEventListener("input", updateSidWaMessage);
+            document.getElementById(id).addEventListener("change", updateSidWaMessage);
+        });
+
+        document.getElementById("copySidWaBtn").addEventListener("click", () => {
+            copyText(document.getElementById("sidWaOutput").value, () => {
+                const st = document.getElementById("sidCopyStatus");
+                st.textContent = "تم نسخ الرسالة بنجاح.";
+                setTimeout(() => { st.textContent = ""; }, 2500);
+            });
+        });
+
+        populateProgramSelect();
+        renderPrograms();
+    </script>
+</body>
+</html>

@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أكو_دسك التقنية | ACCODEX — حلول وأنظمة وتطوير تقني</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --acc-navy: #0b2545;
+            --acc-navy-hover: #123763;
+            --acc-blue: #1289e6;
+            --acc-blue-hover: #0d6fc0;
+            --acc-blue-soft: #e6f3fe;
+            --acc-cyan: #24aef2;
+            --acc-teal: #0b8376;
+            --acc-teal-hover: #08665c;
+            --acc-teal-soft: #e3f5f3;
+
+            --bg-canvas: #f4f8fc;
+            --bg-surface: #ffffff;
+            --bg-subtle: #e9f1f8;
+
+            --ink-primary: #0f253a;
+            --ink-secondary: #48627a;
+            --ink-muted: #6d859b;
+
+            --line-soft: #dce8f2;
+            --line-strong: #bfd4e6;
+
+            --r-xs: 6px;
+            --r-sm: 10px;
+            --r-md: 14px;
+            --r-lg: 18px;
+
+            --elev-1: 0 1px 3px rgba(11, 37, 69, 0.04), 0 1px 2px rgba(11, 37, 69, 0.03);
+            --elev-2: 0 8px 24px rgba(18, 137, 230, 0.09);
+            --elev-3: 0 16px 38px rgba(11, 37, 69, 0.13);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Tajawal', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background-color: var(--bg-canvas);
+            color: var(--ink-primary);
+            line-height: 1.72;
+            font-size: 16px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a { color: inherit; text-decoration: none; }
+        .hidden { display: none !important; }
+
+        :focus-visible {
+            outline: 2px solid var(--acc-blue);
+            outline-offset: 2px;
+        }
+
+        /* إشعار عائم */
+        .toast-banner {
+            position: fixed;
+            top: 82px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-10px);
+            width: min(540px, 92%);
+            background: rgba(11, 37, 69, 0.96);
+            backdrop-filter: blur(12px);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: var(--r-md);
+            padding: 0.85rem 1.15rem;
+            box-shadow: var(--elev-3);
+            z-index: 2500;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.24s ease, transform 0.24s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+        .toast-banner.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .toast-banner i { color: var(--acc-cyan); }
+
+        /* الشريط العلوي */
+        .topbar {
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--line-soft);
+            padding: 0.72rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+        .brand img {
+            width: 44px;
+            height: 44px;
+            border-radius: var(--r-sm);
+            object-fit: contain;
+            background: #ffffff;
+            border: 1px solid var(--line-soft);
+            padding: 3px;
+        }
+        .brand-meta { display: grid; line-height: 1.25; }
+        .brand-meta strong { font-size: 1.04rem; font-weight: 800; color: var(--acc-navy); }
+        .brand-meta span { font-size: 0.71rem; font-weight: 700; color: var(--acc-blue); letter-spacing: 0.8px; }
+
+        .topbar-nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+        /* الأزرار */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 0.58rem 1.15rem;
+            border-radius: var(--r-sm);
+            font-weight: 700;
+            font-size: 0.87rem;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+            white-space: nowrap;
+        }
+        .btn-sm { padding: 0.42rem 0.86rem; font-size: 0.81rem; border-radius: var(--r-xs); }
+
+        .btn-blue { background: var(--acc-blue); color: #fff; }
+        .btn-blue:hover { background: var(--acc-blue-hover); }
+
+        .btn-navy { background: var(--acc-navy); color: #fff; }
+        .btn-navy:hover { background: var(--acc-navy-hover); }
+
+        .btn-teal { background: var(--acc-teal); color: #fff; }
+        .btn-teal:hover { background: var(--acc-teal-hover); }
+
+        .btn-secondary {
+            background: var(--bg-surface);
+            color: var(--ink-primary);
+            border-color: var(--line-strong);
+        }
+        .btn-secondary:hover {
+            background: var(--acc-blue-soft);
+            border-color: var(--acc-blue);
+            color: var(--acc-blue);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--ink-secondary);
+        }
+        .btn-ghost:hover {
+            background: var(--bg-subtle);
+            color: var(--acc-navy);
+        }
+
+        /* الترويسة */
+        .hero-section {
+            background: linear-gradient(145deg, var(--acc-navy) 0%, #0d4575 55%, var(--acc-blue) 100%);
+            color: #fff;
+            padding: 3.2rem 1.25rem 5rem;
+        }
+
+        .container {
+            max-width: 1220px;
+            margin: 0 auto;
+            padding: 0 1.25rem;
+        }
+
+        .hero-inner {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .hero-emblem {
+            width: 96px;
+            height: 96px;
+            border-radius: var(--r-lg);
+            object-fit: contain;
+            background: #ffffff;
+            padding: 7px;
+            border: 2px solid rgba(255, 255, 255, 0.9);
+            box-shadow: var(--elev-3);
+            flex-shrink: 0;
+        }
+
+        .hero-copy { max-width: 790px; }
+
+        .hero-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            color: #ffffff;
+            padding: 4px 13px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .hero-section h1 {
+            font-size: clamp(1.55rem, 3.1vw, 2.3rem);
+            font-weight: 800;
+            line-height: 1.28;
+            margin-bottom: 6px;
+        }
+
+        .hero-tagline {
+            color: #d2eeff;
+            font-size: 0.96rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .hero-section p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.94rem;
+            margin-bottom: 18px;
+        }
+
+        .hero-cta { display: flex; gap: 10px; flex-wrap: wrap; }
+
+        /* المحتوى الرئيسي */
+        .page-body {
+            margin-top: -2.6rem;
+            padding-bottom: 4rem;
+            position: relative;
+            z-index: 4;
+        }
+
+        .kpi-bar {
+            background: var(--bg-surface);
+            border: 1px solid var(--line-soft);
+            border-radius: var(--r-lg);
+            padding: 1.05rem 1.35rem;
+            box-shadow: var(--elev-2);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2.2rem;
+        }
+
+        .kpi-card { display: flex; align-items: center; gap: 12px; }
+        .kpi-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: var(--r-sm);
+            background: var(--acc-blue-soft);
+            color: var(--acc-blue);
+            display: grid;
+            place-items: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+        .kpi-card strong { display: block; font-size: 1.04rem; font-weight: 800; color: var(--acc-navy); line-height: 1.25; }
+        .kpi-card span { font-size: 0.78rem; color: var(--ink-muted); }
+
+        section { padding: 1.45rem 0; }
+
+        .section-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 1.15rem;
+            padding-bottom: 0.65rem;
+            border-bottom: 1px solid var(--line-soft);
+        }
+        .section-header h2 {
+            font-size: 1.26rem;
+            font-weight: 800;
+            color: var(--acc-navy);
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+        .section-header h2 i { color: var(--acc-blue); font-size: 1.04rem; }
+        .section-header .count-label { font-size: 0.84rem; font-weight: 600; color: var(--ink-secondary); }
+
+        /* فلاتر الخدمات والبحث */
+        .filter-cluster { display: grid; gap: 0.85rem; margin-bottom: 1.25rem; }
+
+        .track-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+        .track-pill {
+            background: var(--bg-surface);
+            border: 1px solid var(--line-strong);
+            color: var(--ink-secondary);
+            padding: 0.44rem 0.95rem;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+        .track-pill:hover { border-color: var(--acc-blue); color: var(--acc-blue); }
+        .track-pill.active {
+            background: var(--acc-blue);
+            color: #fff;
+            border-color: var(--acc-blue);
+        }
+
+        .toolbar-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 240px;
+        }
+        .search-box i {
+            position: absolute;
+            right: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--ink-muted);
+            font-size: 0.88rem;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 0.6rem 2.35rem 0.6rem 0.95rem;
+            border-radius: var(--r-sm);
+            border: 1px solid var(--line-strong);
+            background: var(--bg-surface);
+            color: var(--ink-primary);
+            font-size: 0.88rem;
+        }
+        .search-box input:focus {
+            border-color: var(--acc-blue);
+            box-shadow: 0 0 0 3px rgba(18, 137, 230, 0.14);
+        }
+
+        /* شبكة الحلول والخدمات */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(312px, 1fr));
+            gap: 1.15rem;
+        }
+
+        .service-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--line-soft);
+            border-top: 3px solid var(--acc-blue);
+            border-radius: var(--r-md);
+            padding: 1.3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 14px;
+            box-shadow: var(--elev-1);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .service-card:hover {
+            border-color: var(--line-strong);
+            box-shadow: var(--elev-2);
+        }
+
+        .card-meta-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .badge-track {
+            display: inline-block;
+            background: var(--acc-blue-soft);
+            color: var(--acc-blue);
+            font-size: 0.73rem;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: var(--r-xs);
+        }
+
+        .badge-type {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--ink-muted);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .service-card h3 {
+            font-size: 1.04rem;
+            font-weight: 800;
+            color: var(--acc-navy);
+            line-height: 1.42;
+            margin-bottom: 6px;
+        }
+
+        .service-card p {
+            font-size: 0.86rem;
+            color: var(--ink-secondary);
+            margin-bottom: 8px;
+        }
+
+        .scope-trigger {
+            background: none;
+            border: none;
+            color: var(--acc-blue);
+            font-size: 0.81rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 2px 0;
+        }
+        .scope-trigger:hover { color: var(--acc-navy); }
+
+        .scope-list {
+            margin-top: 8px;
+            padding: 0.75rem 1.25rem 0.75rem 0.8rem;
+            background: var(--bg-canvas);
+            border: 1px solid var(--line-soft);
+            border-radius: var(--r-sm);
+            font-size: 0.81rem;
+            color: var(--ink-secondary);
+            display: grid;
+            gap: 4px;
+        }
+
+        .service-card-footer {
+            border-top: 1px solid var(--line-soft);
+            padding-top: 12px;
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+        .service-card-footer .btn-blue { flex: 1; }
+
+        .surface-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 1.1rem;
+        }
+        .surface-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--line-soft);
+            border-radius: var(--r-md);
+            padding: 1.35rem;
+            box-shadow: var(--elev-1);
+            display: grid;
+            gap: 8px;
+        }
+        .surface-card h3 {
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--acc-navy);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .surface-card h3 i { color: var(--acc-blue); font-size: 0.92rem; }
+        .surface-card p, .surface-card li { font-size: 0.88rem; color: var(--ink-secondary); }
+        .surface-card ul { padding-right: 1.15rem; display: grid; gap: 4px; }
+
+        .form-panel {
+            background: var(--bg-surface);
+            border: 1px solid var(--line-soft);
+            border-radius: var(--r-md);
+            padding: 1.5rem;
+            box-shadow: var(--elev-1);
+            display: grid;
+            gap: 14px;
+        }
+        .fields-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+            gap: 14px;
+        }
+        .field-group { display: grid; gap: 5px; }
+        .field-group label { font-size: 0.84rem; font-weight: 700; color: var(--acc-navy); }
+        .field-group input, .field-group select, .form-panel textarea {
+            width: 100%;
+            padding: 0.6rem 0.88rem;
+            border-radius: var(--r-sm);
+            border: 1px solid var(--line-strong);
+            background: var(--bg-surface);
+            color: var(--ink-primary);
+            font-size: 0.88rem;
+        }
+        .field-group input:focus, .field-group select:focus, .form-panel textarea:focus {
+            border-color: var(--acc-blue);
+            box-shadow: 0 0 0 3px rgba(18, 137, 230, 0.14);
+        }
+
+        .channels-group { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+        footer {
+            background: var(--acc-navy);
+            color: rgba(255, 255, 255, 0.84);
+            text-align: center;
+            padding: 1.8rem 1rem;
+            margin-top: 2rem;
+            font-size: 0.88rem;
+            border-top: 3px solid var(--acc-blue);
+        }
+    </style>
+</head>
+<body>
+    <div id="toastBanner" class="toast-banner" role="status" aria-live="polite">
+        <i class="fas fa-microchip"></i>
+        <span id="toastMessage">تم تحديث الاختيار بنجاح.</span>
+    </div>
+
+    <nav class="topbar" aria-label="التنقل العلوي">
+        <a href="index.html" class="brand">
+            <img src="img/1796933713560.png" data-alt-src="1796933713560.png" onerror="handleImgFallback(this)" alt="شعار أكو_دسك التقنية | ACCODEX">
+            <div class="brand-meta">
+                <strong>أكو_دسك التقنية</strong>
+                <span>ACCODEX • TECH &amp; DIGITAL SOLUTIONS</span>
+            </div>
+        </a>
+        <div class="topbar-nav">
+            <a href="index.html" class="btn btn-ghost btn-sm"><i class="fas fa-arrow-right"></i> البوابة الرئيسية</a>
+            <a href="#services" class="btn btn-ghost btn-sm">الخدمات والحلول</a>
+            <a href="#about" class="btn btn-ghost btn-sm">عن المنصة</a>
+            <a href="#request" class="btn btn-ghost btn-sm">طلب خدمة</a>
+            <a href="#contact" class="btn btn-secondary btn-sm">التواصل</a>
+        </div>
+    </nav>
+
+    <header class="hero-section">
+        <div class="container hero-inner">
+            <img src="img/1796933713560.png" data-alt-src="1796933713560.png" onerror="handleImgFallback(this)" class="hero-emblem" alt="شعار أكو_دسك التقنية | ACCODEX">
+            <div class="hero-copy">
+                <span class="hero-kicker"><i class="fas fa-layer-group"></i> ACCODEX • منصة تقنية وحلول رقمية متكاملة</span>
+                <h1>أكو_دسك التقنية — ACCODEX</h1>
+                <div class="hero-tagline">هندسة رقمية عملية، أتمتة ذكية، وهويات تقنية موثوقة</div>
+                <p>
+                    منصة تقنية متخصصة في بناء التطبيقات والواجهات التفاعلية، أتمتة سير العمل والذكاء الاصطناعي، تطوير الهويات البصرية الرقمية، وتقديم حلول تقنية عملية قابلة للتوسع.
+                </p>
+                <div class="hero-cta">
+                    <a href="#services" class="btn btn-blue"><i class="fas fa-cubes"></i> استكشاف الخدمات والحلول</a>
+                    <a href="#request" class="btn btn-secondary" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.32);"><i class="fab fa-whatsapp"></i> طلب خدمة عبر واتساب</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container page-body">
+        <div class="kpi-bar" aria-label="مؤشرات المنصة التقنية">
+            <div class="kpi-card">
+                <div class="kpi-icon"><i class="fas fa-code"></i></div>
+                <div><strong>تطوير وبرمجة</strong><span>واجهات وتطبيقات ويب حديثة</span></div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon"><i class="fas fa-robot"></i></div>
+                <div><strong>أتمتة وذكاء اصطناعي</strong><span>ربط التدفقات وصناعة المحتوى الذكي</span></div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon"><i class="fas fa-bezier-curve"></i></div>
+                <div><strong>هوية وتصميم رقمي</strong><span>شعارات وأنظمة بصرية متناسقة</span></div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon"><i class="fas fa-shield-alt"></i></div>
+                <div><strong>جودة وأداء عالٍ</strong><span>معايير نظيفة وتجربة مستخدم سلسة</span></div>
+            </div>
+        </div>
+
+        <section id="services">
+            <div class="section-header">
+                <h2><i class="fas fa-laptop-code"></i> المسارات والخدمات التقنية</h2>
+                <span id="servicesCount" class="count-label"></span>
+            </div>
+
+            <div class="filter-cluster">
+                <div class="track-pills" id="trackPills" role="tablist" aria-label="تصفية حسب المسار التقني">
+                    <button type="button" class="track-pill active" data-track="ALL">جميع الخدمات</button>
+                    <button type="button" class="track-pill" data-track="تطوير الويب والأنظمة">تطوير الويب والأنظمة</button>
+                    <button type="button" class="track-pill" data-track="الذكاء الاصطناعي والأتمتة">الذكاء الاصطناعي والأتمتة</button>
+                    <button type="button" class="track-pill" data-track="الهوية والتصميم الرقمي">الهوية والتصميم الرقمي</button>
+                    <button type="button" class="track-pill" data-track="الأدوات والحلول التفاعلية">الأدوات والحلول التفاعلية</button>
+                </div>
+
+                <div class="toolbar-row">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input id="serviceSearch" type="search" placeholder="ابحث بالخدمة، التقنية، الأتمتة، أو الهوية البصرية...">
+                    </div>
+                    <button type="button" id="resetServicesBtn" class="btn btn-secondary btn-sm">إظهار الكل</button>
+                </div>
+            </div>
+
+            <div id="servicesGrid" class="services-grid"></div>
+        </section>
+
+        <section id="about">
+            <div class="section-header">
+                <h2><i class="fas fa-compass"></i> الرؤية والرسالة ومنهجية العمل</h2>
+                <span class="count-label">أكو_دسك التقنية • ACCODEX</span>
+            </div>
+
+            <div class="surface-grid">
+                <article class="surface-card">
+                    <h3><i class="fas fa-eye"></i> الرؤية</h3>
+                    <p>
+                        تقديم حلول تقنية وأنظمة رقمية عملية ترفع الكفاءة التشغيلية وتمنح المشاريع والمنصات حضورًا رقميًا واضحًا ومستدامًا.
+                    </p>
+                </article>
+
+                <article class="surface-card">
+                    <h3><i class="fas fa-cogs"></i> الرسالة</h3>
+                    <p>
+                        الجمع بين البساطة الهندسية والدقة البصرية والسرعة في التنفيذ، لتسليم منتجات وأدوات رقمية جاهزة للاستخدام المباشر.
+                    </p>
+                </article>
+
+                <article class="surface-card">
+                    <h3><i class="fas fa-check-circle"></i> معايير التنفيذ</h3>
+                    <ul>
+                        <li>تصميم متجاوب عالي الوضوح يدعم العربية والإنجليزية.</li>
+                        <li>بنية منظمة قابلة للتطوير والصيانة دون تعقيد.</li>
+                        <li>مواءمة دقيقة بين الهوية البصرية وتجربة الاستخدام.</li>
+                    </ul>
+                </article>
+            </div>
+        </section>
+
+        <section id="request">
+            <div class="section-header">
+                <h2><i class="fab fa-whatsapp"></i> طلب خدمة أو استشارة تقنية</h2>
+                <span class="count-label">تجهيز وإرسال الطلب مباشرة عبر واتساب</span>
+            </div>
+
+            <div class="form-panel">
+                <form id="accRequestForm" class="fields-grid">
+                    <div class="field-group">
+                        <label for="accServiceSelect">اختر الخدمة التقنية</label>
+                        <select id="accServiceSelect"></select>
+                    </div>
+                    <div class="field-group">
+                        <label for="accClientName">الاسم / اسم المشروع</label>
+                        <input id="accClientName" type="text" placeholder="مثال: أكو_دسك / مشروع منصة" required>
+                    </div>
+                    <div class="field-group">
+                        <label for="accDetails">ملخص المتطلبات أو الهدف</label>
+                        <input id="accDetails" type="text" placeholder="صف المطلوب باختصار" required>
+                    </div>
+                    <div class="field-group">
+                        <label for="accPhone">رقم واتساب للتواصل</label>
+                        <input id="accPhone" type="tel" placeholder="أدخل رقمك للتواصل معك" required>
+                    </div>
+                </form>
+
+                <div class="field-group">
+                    <label for="accWaOutput">نص طلب الخدمة الجاهز</label>
+                    <textarea id="accWaOutput" rows="6" readonly></textarea>
+                </div>
+
+                <div class="channels-group">
+                    <button type="button" id="copyAccWaBtn" class="btn btn-navy"><i class="far fa-copy"></i> نسخ الطلب</button>
+                    <a id="openAccWaBtn" href="#" target="_blank" rel="noopener" class="btn btn-teal"><i class="fab fa-whatsapp"></i> إرسال عبر واتساب</a>
+                    <span id="accCopyStatus" style="font-size:0.85rem;color:var(--acc-teal);font-weight:700;"></span>
+                </div>
+            </div>
+        </section>
+
+        <section id="contact">
+            <div class="section-header">
+                <h2><i class="fas fa-share-alt"></i> التواصل والمنظومة</h2>
+                <span class="count-label">أكو_دسك التقنية • ACCODEX</span>
+            </div>
+
+            <div class="form-panel">
+                <p style="color:var(--ink-secondary);font-size:0.92rem;">
+                    للتواصل المباشر بخصوص الخدمات التقنية أو الانتقال إلى المنصات المرتبطة بالمنظومة:
+                </p>
+                <div class="channels-group">
+                    <a id="directAccWaBtn" href="#" target="_blank" rel="noopener" class="btn btn-teal btn-sm"><i class="fab fa-whatsapp"></i> تواصل مباشر عبر واتساب</a>
+                    <a href="medical_space.html" class="btn btn-secondary btn-sm"><i class="fas fa-stethoscope"></i> منصة المساحة الطبية</a>
+                    <a href="sid_platform.html" class="btn btn-secondary btn-sm"><i class="fas fa-seedling"></i> منصة S.I.D</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>© 2027 أكو_دسك التقنية (ACCODEX) — حلول وأنظمة وتطوير رقمي</p>
+    </footer>
+
+    <script>
+        const ACC_WHATSAPP_NUMBER = "249926026916";
+
+        const ACC_SERVICES = [
+            {
+                id: "ACC-WEB-01",
+                track: "تطوير الويب والأنظمة",
+                title: "تصميم وتطوير مواقع ومنصات ويب تفاعلية",
+                type: "تطوير واجهات وأنظمة",
+                desc: "بناء صفحات ومنصات ويب سريعة الاستجابة بواجهة عربية وإنجليزية منظمة وأداء مستقر على الجوال والحاسوب.",
+                scope: ["بنية HTML5 / CSS3 / JS معيارية", "توافق كامل مع الشاشات المختلفة واتجاه RTL/LTR", "تنظيم المحتوى والنماذج التفاعلية"]
+            },
+            {
+                id: "ACC-AI-01",
+                track: "الذكاء الاصطناعي والأتمتة",
+                title: "أتمتة سير العمل وصناعة المحتوى الذكي",
+                type: "أتمتة وتكامل APIs",
+                desc: "ربط الأدوات السحابية والنماذج الذكية لأتمتة النشر، توليد المحتوى المنظم، وتسريع المهام المتكررة.",
+                scope: ["تصميم تدفقات الأتمتة وربط واجهات البرمجة", "صياغة وهيكلة أوامر الذكاء الاصطناعي (Prompt Engineering)", "تقليل الجهد اليدوي ورفع سرعة الإنجاز"]
+            },
+            {
+                id: "ACC-BR-01",
+                track: "الهوية والتصميم الرقمي",
+                title: "هندسة الهويات البصرية والأصول الرقمية",
+                type: "هوية وتصميم بصري",
+                desc: "إعداد أنظمة بصرية متناسقة، شعارات وصور ملفات عالية الدقة، وقوالب بصرية مضبوطة المقاسات والطباعة.",
+                scope: ["تحديد لوحات الألوان والخطوط والاتساق البصري", "إخراج أصول مربعة وعرضية بدقة واضحة", "الحفاظ على سلامة الشعارات دون تشويه"]
+            },
+            {
+                id: "ACC-INT-01",
+                track: "الأدوات والحلول التفاعلية",
+                title: "نماذج وأدوات تفاعلية وألعاب ويب ثنائية الأبعاد",
+                type: "تطبيقات تفاعلية",
+                desc: "تطوير تجارب تفاعلية، اختبارات وأنظمة متابعة، وألعاب متصفح خفيفة تعتمد على منطق واضح وتحكم سلس.",
+                scope: ["منطق لعب وتفاعل مباشر في المتصفح", "أدوات تحكم مريحة للشاشات اللمسية", "تحسين الاستجابة وتجربة المستخدم"]
+            }
+        ];
+
+        let currentTrack = "ALL";
+        let toastTimer = null;
+
+        function showToast(msg) {
+            const el = document.getElementById("toastBanner");
+            document.getElementById("toastMessage").textContent = msg;
+            el.classList.add("show");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { el.classList.remove("show"); }, 3200);
+        }
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+
+        function handleImgFallback(imgEl) {
+            const altSrc = imgEl.getAttribute("data-alt-src");
+            if (altSrc && !imgEl.dataset.triedAlt) {
+                imgEl.dataset.triedAlt = "1";
+                imgEl.src = altSrc;
+                return;
+            }
+            imgEl.style.display = "none";
+        }
+
+        function buildWaUrl(text) {
+            return `https://wa.me/${ACC_WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+        }
+
+        function copyText(text, onDone) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(onDone).catch(() => fallbackCopy(text, onDone));
+            } else {
+                fallbackCopy(text, onDone);
+            }
+        }
+
+        function fallbackCopy(text, onDone) {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); } catch (_) {}
+            document.body.removeChild(ta);
+            if (onDone) onDone();
+        }
+
+        function toggleScope(btn, listId) {
+            const el = document.getElementById(listId);
+            if (!el) return;
+            const hidden = el.classList.toggle("hidden");
+            btn.innerHTML = hidden
+                ? `<i class="fas fa-chevron-down"></i> عرض نطاق الخدمة`
+                : `<i class="fas fa-chevron-up"></i> إخفاء نطاق الخدمة`;
+        }
+
+        function renderServices() {
+            const q = document.getElementById("serviceSearch").value.trim().toLowerCase();
+            const filtered = ACC_SERVICES.filter(s => {
+                const matchTrack = currentTrack === "ALL" || s.track === currentTrack;
+                const hay = `${s.title} ${s.track} ${s.type} ${s.desc} ${(s.scope || []).join(" ")}`.toLowerCase();
+                return matchTrack && (!q || hay.includes(q));
+            });
+
+            document.getElementById("servicesCount").textContent = `المعروض: ${filtered.length} من ${ACC_SERVICES.length} خدمات رئيسية`;
+            const grid = document.getElementById("servicesGrid");
+
+            if (!filtered.length) {
+                grid.innerHTML = `<div class="service-card"><p style="color:var(--ink-secondary);">لا توجد خدمات مطابقة للبحث أو التصفية الحالية.</p></div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(s => {
+                const listId = `scope_${s.id}`;
+                const scopeHtml = (s.scope || []).map(item => `<li>${escapeHtml(item)}</li>`).join("");
+                const quickMsg = `السلام عليكم، أرغب بالاستفسار وطلب خدمة (${s.title}) — أكو_دسك التقنية (ACCODEX)`;
+                return `
+                    <article class="service-card">
+                        <div>
+                            <div class="card-meta-top">
+                                <span class="badge-track">${escapeHtml(s.track)}</span>
+                                <span class="badge-type"><i class="fas fa-sliders-h"></i> ${escapeHtml(s.type)}</span>
+                            </div>
+                            <h3>${escapeHtml(s.title)}</h3>
+                            <p>${escapeHtml(s.desc)}</p>
+                            <button type="button" class="scope-trigger" onclick="toggleScope(this, '${listId}')">
+                                <i class="fas fa-chevron-down"></i> عرض نطاق الخدمة
+                            </button>
+                            <ul id="${listId}" class="scope-list hidden">${scopeHtml}</ul>
+                        </div>
+                        <div class="service-card-footer">
+                            <a href="${buildWaUrl(quickMsg)}" target="_blank" rel="noopener" class="btn btn-blue btn-sm">
+                                <i class="fab fa-whatsapp"></i> طلب عبر واتساب
+                            </a>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="selectServiceForRequest('${escapeHtml(s.id)}')">
+                                تخصيص الطلب
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+        }
+
+        function populateServiceSelect() {
+            document.getElementById("accServiceSelect").innerHTML = ACC_SERVICES.map(s =>
+                `<option value="${escapeHtml(s.id)}">${escapeHtml(s.title)} (${escapeHtml(s.track)})</option>`
+            ).join("");
+            updateAccWaMessage();
+        }
+
+        function selectServiceForRequest(id) {
+            document.getElementById("accServiceSelect").value = id;
+            updateAccWaMessage();
+            document.getElementById("request").scrollIntoView({ behavior: "smooth" });
+            showToast("تم اختيار الخدمة في نموذج الطلب.");
+        }
+
+        function updateAccWaMessage() {
+            const id = document.getElementById("accServiceSelect").value;
+            const srv = ACC_SERVICES.find(item => item.id === id) || ACC_SERVICES[0];
+            const name = document.getElementById("accClientName").value.trim() || "[الاسم أو اسم المشروع]";
+            const details = document.getElementById("accDetails").value.trim() || "[تفاصيل المطلوب]";
+            const phone = document.getElementById("accPhone").value.trim() || "[رقم واتساب]";
+
+            const msg = [
+                "السلام عليكم ورحمة الله وبركاته،",
+                "طلب خدمة من أكو_دسك التقنية (ACCODEX):",
+                `الخدمة: ${srv.title}`,
+                `المسار: ${srv.track}`,
+                `الاسم / المشروع: ${name}`,
+                `المتطلبات: ${details}`,
+                `رقم واتساب: ${phone}`
+            ].join("\n");
+
+            document.getElementById("accWaOutput").value = msg;
+            document.getElementById("openAccWaBtn").href = buildWaUrl(msg);
+        }
+
+        document.querySelectorAll(".track-pill").forEach(btn => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll(".track-pill").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                currentTrack = btn.getAttribute("data-track");
+                renderServices();
+            });
+        });
+
+        document.getElementById("directAccWaBtn").href = buildWaUrl(
+            "السلام عليكم، أرغب بالتواصل مع أكو_دسك التقنية (ACCODEX) بخصوص خدمة تقنية."
+        );
+
+        document.getElementById("serviceSearch").addEventListener("input", renderServices);
+        document.getElementById("resetServicesBtn").addEventListener("click", () => {
+            currentTrack = "ALL";
+            document.querySelectorAll(".track-pill").forEach(b => b.classList.toggle("active", b.getAttribute("data-track") === "ALL"));
+            document.getElementById("serviceSearch").value = "";
+            renderServices();
+        });
+
+        ["accServiceSelect", "accClientName", "accDetails", "accPhone"].forEach(id => {
+            document.getElementById(id).addEventListener("input", updateAccWaMessage);
+            document.getElementById(id).addEventListener("change", updateAccWaMessage);
+        });
+
+        document.getElementById("copyAccWaBtn").addEventListener("click", () => {
+            copyText(document.getElementById("accWaOutput").value, () => {
+                const st = document.getElementById("accCopyStatus");
+                st.textContent = "تم نسخ الطلب بنجاح.";
+                setTimeout(() => { st.textContent = ""; }, 2500);
+            });
+        });
+
+        populateServiceSelect();
+        renderServices();
+    </script>
+</body>
+</html>

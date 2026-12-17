@@ -1,0 +1,1860 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة المساحة الطبية | MEDICAL SPACE - القسم الطبي لمنصة الوصول التعليمية</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* هوية مستلهمة مباشرة من شعار MEDICAL SPACE الأزرق النقي */
+            --brand-navy: #0c2742;
+            --brand-navy-hover: #13395e;
+            --brand-clinical: #1494e6;
+            --brand-clinical-hover: #0d7bc2;
+            --brand-clinical-soft: #e8f5fd;
+            --brand-teal: #0c8578;
+            --brand-teal-hover: #09685e;
+            --brand-teal-soft: #e4f5f3;
+            --brand-accent: #1494e6;
+            --brand-accent-soft: #eef8fe;
+
+            --bg-canvas: #f5f9fc;
+            --bg-surface: #ffffff;
+            --bg-subtle: #eaf1f7;
+
+            --ink-primary: #0f2537;
+            --ink-secondary: #4a6276;
+            --ink-muted: #6e8598;
+
+            --line-soft: #dce7f0;
+            --line-strong: #c0d3e2;
+
+            --status-warn-bg: #fef7e4;
+            --status-warn-ink: #8a5a00;
+            --status-warn-line: #f2da9b;
+
+            --status-err-bg: #fef2f2;
+            --status-err-ink: #a61b1b;
+            --status-err-line: #f5c2c2;
+
+            --r-xs: 6px;
+            --r-sm: 10px;
+            --r-md: 14px;
+            --r-lg: 18px;
+
+            --elev-1: 0 1px 3px rgba(12, 39, 66, 0.04), 0 1px 2px rgba(12, 39, 66, 0.03);
+            --elev-2: 0 8px 22px rgba(20, 148, 230, 0.08);
+            --elev-3: 0 16px 36px rgba(12, 39, 66, 0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Tajawal', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background-color: var(--bg-canvas);
+            color: var(--ink-primary);
+            line-height: 1.72;
+            font-size: 16px;
+            -webkit-font-smoothing: antialiased;
+            text-rendering: optimizeLegibility;
+        }
+
+        a { color: inherit; text-decoration: none; }
+        .hidden { display: none !important; }
+
+        :focus-visible {
+            outline: 2px solid var(--brand-clinical);
+            outline-offset: 2px;
+        }
+
+        /* إشعار عائم */
+        .toast-banner {
+            position: fixed;
+            top: 82px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-10px);
+            width: min(560px, 92%);
+            background: rgba(12, 39, 66, 0.96);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: var(--r-md);
+            padding: 0.9rem 1.15rem;
+            box-shadow: var(--elev-3);
+            z-index: 2500;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.24s ease, transform 0.24s ease;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            font-size: 0.88rem;
+            font-weight: 500;
+        }
+        .toast-banner.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .toast-banner i { color: #67c4ff; font-size: 1.05rem; flex-shrink: 0; }
+
+        /* الشريط العلوي */
+        .topbar {
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--line-soft);
+            padding: 0.72rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+        .brand img {
+            width: 44px;
+            height: 44px;
+            border-radius: var(--r-sm);
+            object-fit: contain;
+            background: var(--bg-surface);
+            border: 1px solid var(--line-soft);
+            padding: 2px;
+        }
+        .brand-meta { display: grid; line-height: 1.25; }
+        .brand-meta strong { font-size: 1.02rem; font-weight: 800; color: var(--brand-navy); }
+        .brand-meta span { font-size: 0.71rem; font-weight: 700; color: var(--brand-clinical); letter-spacing: 0.6px; }
+
+        .topbar-nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+        /* الأزرار */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 0.58rem 1.15rem;
+            border-radius: var(--r-sm);
+            font-weight: 700;
+            font-size: 0.87rem;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+            white-space: nowrap;
+        }
+        .btn-sm { padding: 0.42rem 0.86rem; font-size: 0.81rem; border-radius: var(--r-xs); }
+
+        .btn-clinical { background: var(--brand-clinical); color: #fff; }
+        .btn-clinical:hover { background: var(--brand-clinical-hover); }
+
+        .btn-navy { background: var(--brand-navy); color: #fff; }
+        .btn-navy:hover { background: var(--brand-navy-hover); }
+
+        .btn-teal { background: var(--brand-teal); color: #fff; }
+        .btn-teal:hover { background: var(--brand-teal-hover); }
+
+        .btn-secondary {
+            background: var(--bg-surface);
+            color: var(--ink-primary);
+            border-color: var(--line-strong);
+        }
+        .btn-secondary:hover {
+            background: var(--brand-clinical-soft);
+            border-color: var(--brand-clinical);
+            color: var(--brand-clinical);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--ink-secondary);
+        }
+        .btn-ghost:hover {
+            background: var(--bg-subtle);
+            color: var(--brand-navy);
+        }
+
+        .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        /* الترويسة */
+        .hero-section {
+            background: linear-gradient(145deg, var(--brand-navy) 0%, #0f4570 55%, var(--brand-clinical) 100%);
+            color: #fff;
+            padding: 3.2rem 1.25rem 5rem;
+        }
+
+        .container {
+            max-width: 1220px;
+            margin: 0 auto;
+            padding: 0 1.25rem;
+        }
+
+        .hero-inner {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .hero-emblem {
+            width: 92px;
+            height: 92px;
+            border-radius: var(--r-lg);
+            object-fit: contain;
+            background: #ffffff;
+            padding: 6px;
+            border: 2px solid rgba(255, 255, 255, 0.85);
+            box-shadow: var(--elev-3);
+            flex-shrink: 0;
+        }
+
+        .hero-copy { max-width: 790px; }
+
+        .hero-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            color: #ffffff;
+            padding: 4px 13px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .hero-section h1 {
+            font-size: clamp(1.55rem, 3.1vw, 2.3rem);
+            font-weight: 800;
+            line-height: 1.28;
+            margin-bottom: 6px;
+        }
+
+        .hero-tagline {
+            color: #cdeaff;
+            font-size: 0.96rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .hero-section p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.94rem;
+            margin-bottom: 18px;
+        }
+
+        .hero-cta { display: flex; gap: 10px; flex-wrap: wrap; }
+
+        /* المحتوى الرئيسي */
+        .page-body {
+            margin-top: -2.6rem;
+            padding-bottom: 4rem;
+            position: relative;
+            z-index: 4;
+        }
+
+        .kpi-bar {
+            background: var(--bg-surface);
+            border: 1px solid var(--line-soft);
+            border-radius: var(--r-lg);
+            padding: 1.05rem 1.35rem;
+            box-shadow: var(--elev-2);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2.2rem;
+        }
+
+        .kpi-card { display: flex; align-items: center; gap: 12px; }
+        .kpi-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: var(--r-sm);
+            background: var(--brand-clinical-soft);
+            color: var(--brand-clinical);
+            display: grid;
+            place-items: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+        .kpi-card strong { display: block; font-size: 1.04rem; font-weight: 800; color: var(--brand-navy); line-height: 1.25; }
+        .kpi-card span { font-size: 0.78rem; color: var(--ink-muted); }
+
+        section { padding: 1.45rem 0; }
+
+        .section-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 1.15rem;
+            padding-bottom: 0.65rem;
+            border-bottom: 1px solid var(--line-soft);
+        }
+        .section-header h2 {
+            font-size: 1.26rem;
+            font-weight: 800;
+            color: var(--brand-navy);
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+        .section-header h2 i { color: var(--brand-clinical); font-size: 1.04rem; }
+        .section-header .count-label { font-size: 0.84rem; font-weight: 600; color: var(--ink-secondary); }
+
+        .filter-cluster { display: grid; gap: 0.85rem; margin-bottom: 1.25rem; }
+
+        .dept-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+        .dept-pill {
+            background: var(--bg-surface);
+            border: 1px solid var(--line-strong);
+            color: var(--ink-secondary);
+            padding: 0.44rem 0.95rem;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+        .dept-pill:hover { border-color: var(--brand-clinical); color: var(--brand-clinical); }
+        .dept-pill.active {
+            background: var(--brand-clinical);
+            color: #fff;
+            border-color: var(--brand-clinical);
+        }
+
+        .toolbar-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 240px;
+        }
+        .search-box i {
+            position: absolute;
+            right: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--ink-muted);
+            font-size: 0.88rem;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 0.6rem 2.35rem 0.6rem 0.95rem;
+            border-radius: var(--r-sm);
+            border: 1px solid var(--line-strong);
+            background: var(--bg-surface);
+            color: var(--ink-primary);
+            font-size: 0.88rem;
+        }
+        .search-box input:focus {
+            border-color: var(--brand-clinical);
+            box-shadow: 0 0 0 3px rgba(20, 148, 230, 0.14);
+        }
+
+        .view-switcher {
+            display: inline-flex;
+            background: var(--bg-surface);
+            border: 1px solid var(--line-strong);
+            border-radius: var(--r-sm);
+            padding: 3px;
+            gap: 2px;
+        }
+        .view-btn {
+            border: none;
+            background: transparent;
+            color: var(--ink-secondary);
+            padding: 0.38rem 0.75rem;
+            border-radius: var(--r-xs);
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .view-btn.active {
+            background: var(--brand-clinical-soft);
+            color: var(--brand-clinical);
+        }
+
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(312px, 1fr));
+            gap: 1.15rem;
+        }
+
+        .program-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--line-soft);
+            border-top: 3px solid var(--brand-clinical);
+            border-radius: var(--r-md);
+            padding: 1.3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 14px;
+            box-shadow: var(--elev-1);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .program-card:hover {
+            border-color: var(--line-strong);
+            box-shadow: var(--elev-2);
+        }
+
+        .card-meta-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .badge-dept {
+            display: inline-block;
+            background: var(--brand-clinical-soft);
+            color: var(--brand-clinical);
+            font-size: 0.73rem;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: var(--r-xs);
+        }
+
+        .badge-duration {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--ink-muted);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .program-card h3 {
+            font-size: 1.04rem;
+            font-weight: 800;
+            color: var(--brand-navy);
+            line-height: 1.42;
+            margin-bottom: 3px;
+        }
+
+        .program-title-en {
+            font-size: 0.79rem;
+            font-weight: 600;
+            color: var(--brand-clinical);
+            margin-bottom: 10px;
+            direction: ltr;
+            text-align: right;
+        }
+
+        .instructor-line {
+            font-size: 0.85rem;
+            color: var(--ink-secondary);
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin-bottom: 8px;
+        }
+        .instructor-line i { color: var(--brand-clinical); }
+
+        .syllabus-trigger {
+            background: none;
+            border: none;
+            color: var(--brand-clinical);
+            font-size: 0.81rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 2px 0;
+        }
+        .syllabus-trigger:hover { color: var(--brand-navy); }
+
+        .syllabus-list {
+            margin-top: 8px;
+            padding: 0.75rem 1.25rem 0.75rem 0.8rem;
+            background: var(--bg-canvas);
+            border: 1px solid var(--line-soft);
+            border-radius: var(--r-sm);
+            font-size: 0.81rem;
+            color: var(--ink-secondary);
+            display: grid;
+            gap: 4px;
+        }
+
+        .program-card-footer {
+            border-top: 1px solid var(--line-soft);
+            padding-top: 12px;
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+        .program-card-footer .btn-clinical { flex: 1; }
+
+        .courses-table-wrap {
+            background: var(--bg-surface);
+            border: 1px solid var(--line-soft);
+            border-radius: var(--r-md);
+            overflow-x: auto;
+            box-shadow: var(--elev-1);
+        }
+        .courses-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: right;
+            font-size: 0.86rem;
+        }
+        .courses-table th {
+            background: var(--bg-subtle);
+            color: var(--brand-navy);
+            font-weight: 800;
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid var(--line-strong);
+            white-space: nowrap;
+        }
+        .courses-table td {
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid var(--line-soft);
+            vertical-align: middle;
+        }
+        .courses-table tr:last-child td { border-bottom: none; }
+        .courses-table tr:hover td { background: #f5fafe; }
+
+        .surface-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 1.1rem;
+        }
+        .surface-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--line-soft);
+            border-radius: var(--r-md);
+            padding: 1.35rem;
+            box-shadow: var(--elev-1);
+            display: grid;
+            gap: 8px;
+        }
+        .surface-card h3 {
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--brand-navy);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .surface-card h3 i { color: var(--brand-clinical); font-size: 0.92rem; }
+        .surface-card p, .surface-card li { font-size: 0.88rem; color: var(--ink-secondary); }
+        .surface-card ul { padding-right: 1.15rem; display: grid; gap: 4px; }
+
+        .policy-callout {
+            background: var(--brand-accent-soft);
+            border: 1px solid #cce8fc;
+            border-right: 4px solid var(--brand-clinical);
+            border-radius: var(--r-md);
+            padding: 0.95rem 1.2rem;
+            font-size: 0.85rem;
+            color: var(--brand-navy);
+            margin-top: 1rem;
+        }
+
+        .form-panel {
+            background: var(--bg-surface);
+            border: 1px solid var(--line-soft);
+            border-radius: var(--r-md);
+            padding: 1.5rem;
+            box-shadow: var(--elev-1);
+            display: grid;
+            gap: 14px;
+        }
+        .fields-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+            gap: 14px;
+        }
+        .field-group { display: grid; gap: 5px; }
+        .field-group label { font-size: 0.84rem; font-weight: 700; color: var(--brand-navy); }
+        .field-group input, .field-group select, .form-panel textarea {
+            width: 100%;
+            padding: 0.6rem 0.88rem;
+            border-radius: var(--r-sm);
+            border: 1px solid var(--line-strong);
+            background: var(--bg-surface);
+            color: var(--ink-primary);
+            font-size: 0.88rem;
+        }
+        .field-group input:focus, .field-group select:focus, .form-panel textarea:focus {
+            border-color: var(--brand-clinical);
+            box-shadow: 0 0 0 3px rgba(20, 148, 230, 0.14);
+        }
+
+        .consent-line {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            font-size: 0.84rem;
+            color: var(--ink-secondary);
+        }
+        .consent-line input { margin-top: 5px; accent-color: var(--brand-clinical); }
+
+        .channels-group { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+        /* غرفة الحضور المباشر */
+        #liveClassroomView { padding-top: 0.5rem; }
+
+        .classroom-banner {
+            background: var(--bg-surface);
+            border: 1px solid var(--line-soft);
+            border-right: 4px solid var(--brand-clinical);
+            border-radius: var(--r-lg);
+            padding: 1.4rem 1.5rem;
+            display: grid;
+            gap: 14px;
+            margin-bottom: 1.25rem;
+            box-shadow: var(--elev-2);
+        }
+        .banner-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .banner-top h1 {
+            font-size: clamp(1.25rem, 2.4vw, 1.65rem);
+            font-weight: 800;
+            color: var(--brand-navy);
+            margin-top: 5px;
+        }
+
+        .progress-summary {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--ink-secondary);
+        }
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background: var(--bg-subtle);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--brand-clinical), var(--brand-teal));
+            transition: width 0.3s ease;
+        }
+
+        .classroom-grid {
+            display: grid;
+            grid-template-columns: minmax(270px, 325px) minmax(0, 1fr);
+            gap: 1.25rem;
+            align-items: start;
+        }
+        @media (max-width: 880px) {
+            .classroom-grid { grid-template-columns: 1fr; }
+        }
+
+        .syllabus-sidebar {
+            background: var(--bg-surface);
+            border: 1px solid var(--line-soft);
+            border-radius: var(--r-lg);
+            padding: 1.15rem;
+            display: grid;
+            gap: 8px;
+            box-shadow: var(--elev-1);
+        }
+
+        .lecture-btn {
+            width: 100%;
+            text-align: right;
+            background: var(--bg-canvas);
+            border: 1px solid var(--line-soft);
+            border-radius: var(--r-sm);
+            padding: 0.72rem 0.88rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            font-size: 0.83rem;
+            color: var(--ink-primary);
+            transition: border-color 0.18s ease, background-color 0.18s ease;
+        }
+        .lecture-btn:hover { border-color: var(--brand-clinical); }
+        .lecture-btn.active {
+            border-color: var(--brand-clinical);
+            background: var(--brand-clinical-soft);
+            color: var(--brand-navy);
+            font-weight: 700;
+        }
+        .lecture-btn.locked { opacity: 0.7; color: var(--ink-muted); }
+        .lecture-btn.passed { border-color: var(--brand-teal); }
+
+        .status-tag {
+            font-size: 0.71rem;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .tag-open { background: var(--brand-clinical-soft); color: var(--brand-clinical); }
+        .tag-passed { background: var(--brand-teal-soft); color: var(--brand-teal); }
+        .tag-locked { background: var(--bg-subtle); color: var(--ink-muted); }
+
+        .stage-panel {
+            background: var(--bg-surface);
+            border: 1px solid var(--line-soft);
+            border-radius: var(--r-lg);
+            padding: 1.45rem;
+            display: grid;
+            gap: 1.2rem;
+            box-shadow: var(--elev-1);
+        }
+
+        .stage-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--line-soft);
+            padding-bottom: 0.85rem;
+        }
+        .stage-tab {
+            padding: 0.48rem 1rem;
+            border-radius: var(--r-sm);
+            border: 1px solid var(--line-strong);
+            background: var(--bg-canvas);
+            color: var(--ink-primary);
+            font-weight: 700;
+            font-size: 0.84rem;
+            cursor: pointer;
+        }
+        .stage-tab.active {
+            background: var(--brand-clinical);
+            color: #fff;
+            border-color: var(--brand-clinical);
+        }
+
+        .media-player {
+            background: var(--brand-navy);
+            color: #fff;
+            border-radius: var(--r-md);
+            padding: 1.25rem;
+            display: grid;
+            gap: 10px;
+        }
+        .media-slot {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px dashed rgba(255, 255, 255, 0.24);
+            border-radius: var(--r-sm);
+            padding: 1.45rem 1rem;
+            text-align: center;
+            display: grid;
+            gap: 6px;
+        }
+
+        .docs-stack { display: grid; gap: 8px; }
+        .doc-item {
+            background: var(--bg-canvas);
+            border: 1px solid var(--line-soft);
+            border-radius: var(--r-sm);
+            padding: 0.75rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            font-size: 0.86rem;
+        }
+
+        .assessment-box {
+            border: 1px solid var(--line-soft);
+            border-radius: var(--r-md);
+            padding: 1.2rem;
+            background: var(--bg-canvas);
+            display: grid;
+            gap: 12px;
+        }
+        .question-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--line-soft);
+            border-radius: var(--r-sm);
+            padding: 0.9rem 1.05rem;
+            display: grid;
+            gap: 6px;
+        }
+        .question-prompt { font-weight: 700; font-size: 0.9rem; color: var(--brand-navy); }
+        .choice-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.86rem;
+            color: var(--ink-primary);
+            cursor: pointer;
+            padding: 5px 8px;
+            border-radius: var(--r-xs);
+        }
+        .choice-option:hover { background: var(--brand-clinical-soft); }
+
+        .feedback-box {
+            padding: 0.85rem 1.05rem;
+            border-radius: var(--r-sm);
+            font-size: 0.87rem;
+            font-weight: 700;
+        }
+        .fb-ok { background: var(--brand-teal-soft); color: var(--brand-teal); border: 1px solid #b5ded8; }
+        .fb-err { background: var(--status-err-bg); color: var(--status-err-ink); border: 1px solid var(--status-err-line); }
+        .fb-warn { background: var(--status-warn-bg); color: var(--status-warn-ink); border: 1px solid var(--status-warn-line); }
+
+        .certificate-card {
+            background: #ffffff;
+            border: 2px solid var(--brand-clinical);
+            outline: 4px solid var(--brand-accent-soft);
+            outline-offset: -8px;
+            border-radius: var(--r-lg);
+            padding: 2.3rem 1.6rem;
+            text-align: center;
+            display: grid;
+            gap: 10px;
+            box-shadow: var(--elev-3);
+        }
+        .cert-ribbon {
+            display: inline-block;
+            margin: 0 auto;
+            background: var(--brand-clinical-soft);
+            color: var(--brand-clinical);
+            border: 1px solid #bee3fb;
+            padding: 4px 16px;
+            border-radius: 999px;
+            font-weight: 800;
+            font-size: 0.82rem;
+        }
+        .cert-holder { font-size: clamp(1.35rem, 3vw, 1.9rem); font-weight: 800; color: var(--brand-navy); }
+        .cert-grade { font-size: 1.18rem; font-weight: 800; color: var(--brand-teal); }
+
+        @media print {
+            .topbar, .toast-banner, .banner-top .no-print, .syllabus-sidebar, #lectureContentBox, #finalExamBox, .no-print-area, footer {
+                display: none !important;
+            }
+            .classroom-grid { grid-template-columns: 1fr !important; }
+            body { background: #fff !important; }
+        }
+
+        footer {
+            background: var(--brand-navy);
+            color: rgba(255, 255, 255, 0.82);
+            text-align: center;
+            padding: 1.8rem 1rem;
+            margin-top: 2rem;
+            font-size: 0.88rem;
+            border-top: 3px solid var(--brand-clinical);
+        }
+    </style>
+</head>
+<body>
+    <div id="toastBanner" class="toast-banner" role="status" aria-live="polite">
+        <i class="fas fa-shield-alt"></i>
+        <span id="toastMessage">هذه المحاضرة مغلقة؛ لن تُفتح المحاضرة التالية إلا بعد اجتياز اختبار المحاضرة الحالية والحصول على 10 من 10.</span>
+    </div>
+
+    <nav class="topbar" aria-label="التنقل العلوي">
+        <a href="index.html" class="brand" onclick="return handleHomeLink(event)">
+            <img src="img/170130.png" data-alt-src="170130.png" onerror="handleImgFallback(this)" alt="شعار منصة المساحة الطبية | MEDICAL SPACE">
+            <div class="brand-meta">
+                <strong>منصة المساحة الطبية</strong>
+                <span>MEDICAL SPACE • القسم الطبي لمنصة الوصول</span>
+            </div>
+        </a>
+        <div class="topbar-nav">
+            <a href="index.html" class="btn btn-ghost btn-sm" onclick="return handleHomeLink(event)"><i class="fas fa-arrow-right"></i> البوابة الرئيسية</a>
+            <button type="button" id="navCatalogBtn" class="btn btn-secondary btn-sm hidden" onclick="exitCourseRoom()">قائمة البرامج (24)</button>
+            <a href="#courses" class="btn btn-ghost btn-sm no-print-area">البرامج التدريبية</a>
+            <a href="#enroll" class="btn btn-ghost btn-sm no-print-area">التسجيل</a>
+            <a href="#contact" class="btn btn-secondary btn-sm no-print-area">القنوات</a>
+        </div>
+    </nav>
+
+    <div id="catalogView">
+        <header class="hero-section">
+            <div class="container hero-inner">
+                <img src="img/170130.png" data-alt-src="170130.png" onerror="handleImgFallback(this)" class="hero-emblem" alt="شعار منصة المساحة الطبية | MEDICAL SPACE">
+                <div class="hero-copy">
+                    <span class="hero-kicker"><i class="fas fa-stethoscope"></i> القسم الطبي لمنصة الوصول التعليمية (ACCESS PLATFORM)</span>
+                    <h1>منصة المساحة الطبية — Medical Space</h1>
+                    <div class="hero-tagline">مساحتك للتعلم.. طريقك للتميز.</div>
+                    <p>
+                        منصة تعليمية وتدريبية متخصصة في العلوم الطبية والصحية والبيطرية، تخدم الطلاب والخريجين والممارسين الصحيين عبر غرف حضور مباشر ومنظومة تقييم مرحلية ونهائية بمعايير واضحة ومنظمة.
+                    </p>
+                    <div class="hero-cta">
+                        <a href="#courses" class="btn btn-clinical"><i class="fas fa-book-medical"></i> استعراض البرامج (24)</a>
+                        <a href="#enroll" class="btn btn-secondary" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.32);"><i class="fab fa-whatsapp"></i> التسجيل عبر واتساب</a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="container page-body">
+            <div class="kpi-bar" aria-label="مؤشرات المنصة">
+                <div class="kpi-card">
+                    <div class="kpi-icon"><i class="fas fa-layer-group"></i></div>
+                    <div><strong>5 أقسام طبية</strong><span>تخصصية ومتكاملة</span></div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon"><i class="fas fa-graduation-cap"></i></div>
+                    <div><strong>24 برنامجًا تدريبيًا</strong><span>كورسات وورش عملية</span></div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon"><i class="fas fa-check-double"></i></div>
+                    <div><strong>تسلسل مغلق 10/10</strong><span>اختبار بعد كل محاضرة</span></div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon"><i class="fas fa-certificate"></i></div>
+                    <div><strong>شهادة حضورية</strong><span>لإحراز فوق 90% نهائيًا</span></div>
+                </div>
+            </div>
+
+            <section id="courses">
+                <div class="section-header">
+                    <h2><i class="fas fa-notes-medical"></i> الأقسام والبرامج الطبية</h2>
+                    <span id="coursesCount" class="count-label"></span>
+                </div>
+
+                <div class="filter-cluster">
+                    <div class="dept-pills" id="deptPills" role="tablist" aria-label="تصفية حسب القسم الطبي">
+                        <button type="button" class="dept-pill active" data-dept="ALL">الكل (24)</button>
+                        <button type="button" class="dept-pill" data-dept="الصيدلة">الصيدلة (4)</button>
+                        <button type="button" class="dept-pill" data-dept="الطب العام">الطب العام (7)</button>
+                        <button type="button" class="dept-pill" data-dept="طب الأسنان والجراحة">طب الأسنان والجراحة (6)</button>
+                        <button type="button" class="dept-pill" data-dept="المختبرات والتحاليل">المختبرات والتحاليل (3)</button>
+                        <button type="button" class="dept-pill" data-dept="الطب البيطري">الطب البيطري (4)</button>
+                    </div>
+
+                    <div class="toolbar-row">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input id="courseSearch" type="search" placeholder="ابحث باسم الكورس، المحاضر، أو المحور العلمي...">
+                        </div>
+
+                        <div class="view-switcher" role="group" aria-label="نمط عرض البرامج">
+                            <button type="button" id="cardViewBtn" class="view-btn active" onclick="setDisplayMode('cards')"><i class="fas fa-th-large"></i> بطاقات</button>
+                            <button type="button" id="tableViewBtn" class="view-btn" onclick="setDisplayMode('table')"><i class="fas fa-list"></i> قائمة منظمة</button>
+                        </div>
+
+                        <button type="button" id="resetCoursesBtn" class="btn btn-secondary btn-sm">إظهار الكل</button>
+                    </div>
+                </div>
+
+                <div id="coursesCardsContainer" class="courses-grid"></div>
+                <div id="coursesTableContainer" class="courses-table-wrap hidden"></div>
+            </section>
+
+            <section id="about">
+                <div class="section-header">
+                    <h2><i class="fas fa-hospital-user"></i> التعريف المؤسسي والرؤية والرسالة</h2>
+                    <span class="count-label">السودان • السعودية • مصر (حسب نطاق كل برنامج)</span>
+                </div>
+
+                <div class="surface-grid">
+                    <article class="surface-card">
+                        <h3><i class="fas fa-chalkboard-teacher"></i> طبيعة المنصة وغرف الحضور</h3>
+                        <p>
+                            تُعنى منصة المساحة الطبية بتبسيط العلوم الطبية وربط المعرفة النظرية بالتطبيقات المهنية، مع توفير غرفة حضور مباشر لكل كورس تضم محاضرات الفيديو وملفات PDF واختبارًا من 10 أسئلة بعد كل محاضرة واختبارًا نهائيًا.
+                        </p>
+                    </article>
+
+                    <article class="surface-card">
+                        <h3><i class="fas fa-eye"></i> الرؤية والرسالة</h3>
+                        <p><strong>الرؤية:</strong> بيئة تعليمية رقمية موثوقة ومتميزة في تقديم المعرفة والتدريب الطبي والصحي والبيطري وتطوير الكفاءات العلمية والمهنية.</p>
+                        <p><strong>الرسالة:</strong> تقديم محتوى تعليمي وتدريبي متخصص مبني على المعرفة العلمية بوسائل مرنة ومنخفضة التكلفة.</p>
+                    </article>
+
+                    <article class="surface-card">
+                        <h3><i class="fas fa-user-md"></i> الفئة المستهدفة</h3>
+                        <ul>
+                            <li>طلاب وخريجو الكليات الطبية والصحية والبيطرية.</li>
+                            <li>العاملون في المراكز والعيادات والمختبرات الطبية.</li>
+                            <li>المهتمون بالصحة العامة والتطوير المهني المستمر.</li>
+                        </ul>
+                    </article>
+                </div>
+
+                <div class="policy-callout">
+                    <strong><i class="fas fa-info-circle"></i> ضوابط المحتوى الطبي والشهادات:</strong>
+                    المحتوى تعليمي وإثرائي ولا يُعد تشخيصًا طبيًا أو وصفة علاجية أو بديلًا عن التعليم الأكاديمي أو التدريب السريري أو الترخيص المهني؛ وتُمنح الشهادة الحضورية بالاسم الرباعي والنسبة لمن يحقق فوق 90% في الاختبار النهائي بعد إتمام متطلبات الكورس.
+                </div>
+            </section>
+
+            <section id="library">
+                <div class="section-header">
+                    <h2><i class="fas fa-book-open"></i> المكتبة الطبية والمواد التعليمية (PDF)</h2>
+                    <span class="count-label">مراجع ومحاضرات وملفات مساندة</span>
+                </div>
+
+                <div class="surface-grid">
+                    <article class="surface-card">
+                        <span class="badge-dept" style="width:fit-content;">الصيدلة • تركيبات مستحضرات التجميل</span>
+                        <h3>ملفات تركيبات الشعر والبشرة وفورمات التركيبات (PDF)</h3>
+                        <p>مواد مساندة مرافقة لورشة تركيبات مستحضرات التجميل (Cosmetic Formulations) بإشراف د. ملاذ علي.</p>
+                    </article>
+
+                    <article class="surface-card">
+                        <span class="badge-dept" style="width:fit-content;">المكتبة الطبية • تلغرام</span>
+                        <h3>قناة المكتبة الطبية على التلغرام</h3>
+                        <p>تضم مراجع وملفات ومواد تعليمية ومستجدات البرامج الطبية للمنصة.</p>
+                        <div style="margin-top:4px;">
+                            <a href="https://t.me/Medical_space_00" target="_blank" rel="noopener" class="btn btn-secondary btn-sm"><i class="fab fa-telegram"></i> فتح قناة التلغرام</a>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <section id="enroll">
+                <div class="section-header">
+                    <h2><i class="fab fa-whatsapp"></i> التسجيل المباشر عبر واتساب</h2>
+                    <span class="count-label">تُرسل طلبات التسجيل إلى واتساب منصة الوصول الأم</span>
+                </div>
+
+                <div class="form-panel">
+                    <form id="waForm" class="fields-grid">
+                        <div class="field-group">
+                            <label for="waCourse">اختر الكورس أو الورشة</label>
+                            <select id="waCourse"></select>
+                        </div>
+                        <div class="field-group">
+                            <label for="waName">الاسم الرباعي (بالعربية)</label>
+                            <input id="waName" type="text" placeholder="مثال: أحمد محمد علي محمود" required>
+                        </div>
+                        <div class="field-group">
+                            <label for="waMajor">التخصص / المجال</label>
+                            <input id="waMajor" type="text" placeholder="صيدلة / طب / أسنان / مختبرات / بيطري" required>
+                        </div>
+                        <div class="field-group">
+                            <label for="waPhone">رقم واتساب الطالب</label>
+                            <input id="waPhone" type="tel" placeholder="أدخل رقمك للتواصل معك" required>
+                        </div>
+                    </form>
+
+                    <label class="consent-line">
+                        <input id="waShared" type="checkbox" checked>
+                        <span>أؤكد مشاركة إعلان البرنامج وسأرفق إثبات المشاركة أو بيانات التسجيل المطلوبة عند الإرسال.</span>
+                    </label>
+
+                    <div class="field-group">
+                        <label for="waOutput">نص الرسالة الجاهزة للإرسال</label>
+                        <textarea id="waOutput" rows="7" readonly></textarea>
+                    </div>
+
+                    <div class="channels-group">
+                        <button type="button" id="copyWaBtn" class="btn btn-navy"><i class="far fa-copy"></i> نسخ الرسالة</button>
+                        <a id="openWaBtn" href="#" target="_blank" rel="noopener" class="btn btn-teal"><i class="fab fa-whatsapp"></i> إرسال عبر واتساب</a>
+                        <span id="copyStatus" style="font-size:0.85rem;color:var(--brand-teal);font-weight:700;"></span>
+                    </div>
+                </div>
+            </section>
+
+            <section id="contact">
+                <div class="section-header">
+                    <h2><i class="fas fa-share-alt"></i> التواصل والقنوات الرسمية</h2>
+                    <span class="count-label">منصة المساحة الطبية | Medical Space</span>
+                </div>
+
+                <div class="form-panel">
+                    <p style="color:var(--ink-secondary);font-size:0.92rem;">
+                        للتسجيل في الكورسات أو التواصل المباشر عبر واتساب منصة الوصول، أو متابعة قنوات المنصة الرسمية:
+                    </p>
+                    <div class="channels-group">
+                        <a id="directEnrollWaBtn" href="#" target="_blank" rel="noopener" class="btn btn-teal btn-sm"><i class="fab fa-whatsapp"></i> واتساب التسجيل (منصة الوصول)</a>
+                        <a href="https://whatsapp.com/channel/0029Vaoet5W2kNFxEVLbSU2n" target="_blank" rel="noopener" class="btn btn-secondary btn-sm"><i class="fab fa-whatsapp"></i> قناة واتساب</a>
+                        <a href="https://t.me/Medical_space_00" target="_blank" rel="noopener" class="btn btn-clinical btn-sm"><i class="fab fa-telegram"></i> تلغرام</a>
+                        <a href="https://facebook.com/Medicalspace15" target="_blank" rel="noopener" class="btn btn-secondary btn-sm"><i class="fab fa-facebook"></i> فيسبوك</a>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="liveClassroomView" class="hidden">
+        <main class="container page-body" style="margin-top: 1.5rem;">
+            <div class="classroom-banner">
+                <div class="banner-top">
+                    <div>
+                        <span id="roomDeptBadge" class="badge-dept">القسم</span>
+                        <h1 id="roomCourseTitle">عنوان الكورس</h1>
+                        <div id="roomCourseMeta" style="font-size:0.86rem;color:var(--ink-secondary);"></div>
+                    </div>
+                    <div class="channels-group no-print">
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="exitCourseRoom()"><i class="fas fa-arrow-right"></i> العودة للبرامج</button>
+                        <button type="button" class="btn btn-ghost btn-sm" onclick="resetCurrentCourseProgress()"><i class="fas fa-redo"></i> إعادة ضبط التقدم</button>
+                    </div>
+                </div>
+
+                <div class="fields-grid">
+                    <div class="field-group">
+                        <label for="studentQuadName">الاسم الرباعي للطالب (يُعتمد في الشهادة الحضورية)</label>
+                        <input id="studentQuadName" type="text" placeholder="اكتب اسمك الرباعي كاملاً (مثال: محمد أحمد علي حسن)">
+                    </div>
+                </div>
+
+                <div class="progress-summary">
+                    <span id="roomProgressText">تقدم المحاضرات: 0 / 0</span>
+                    <span id="roomFinalGateText">الاختبار النهائي: يُفتح بعد إتمام كل المحاضرات</span>
+                </div>
+                <div class="progress-track">
+                    <div id="roomProgressFill" class="progress-fill"></div>
+                </div>
+            </div>
+
+            <div class="classroom-grid">
+                <aside class="syllabus-sidebar" aria-label="قائمة محاضرات الكورس">
+                    <h3 style="font-size:0.95rem;font-weight:800;color:var(--brand-navy);margin-bottom:4px;"><i class="fas fa-list-ol"></i> محاضرات الكورس</h3>
+                    <div id="lecturesList" style="display:grid;gap:7px;"></div>
+                    <button type="button" id="openFinalExamBtn" class="btn btn-clinical btn-sm" style="margin-top:6px;" onclick="openFinalExamView()" disabled>
+                        <i class="fas fa-award"></i> الاختبار النهائي (فوق 90%)
+                    </button>
+                </aside>
+
+                <div class="stage-panel">
+                    <div class="stage-tabs no-print">
+                        <button type="button" id="tabMaterialsBtn" class="stage-tab active" onclick="switchLecturePanel('materials')">1. المحاضرة وملفات PDF</button>
+                        <button type="button" id="tabLectureQuizBtn" class="stage-tab" onclick="switchLecturePanel('quiz')">2. اختبار المحاضرة (10 أسئلة)</button>
+                    </div>
+
+                    <div id="lectureContentBox"></div>
+                    <div id="finalExamBox" class="hidden"></div>
+                    <div id="certificateBox" class="hidden"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <footer>
+        <p>© 2027 منصة المساحة الطبية (Medical Space) — القسم الطبي لمنصة الوصول التعليمية (ACCESS PLATFORM)</p>
+    </footer>
+
+    <script>
+        const ACCESS_MAIN_WHATSAPP = "249926026916";
+        const ROOM_STORAGE_KEY = "med_space_live_rooms_v2";
+
+        const MED_COURSES = [
+            { id: "MED-PH-01", dept: "الصيدلة", title_ar: "ورشة تركيبات مستحضرات التجميل", title_en: "Cosmetic Formulations", instructor: "د. ملاذ علي", duration: "10 أيام", axes: ["أنواع البشرة والمواد الخام", "تركيب الكريمات والوزن وقياس pH", "المواد الحافظة والأكسدة والتلوث", "حب الشباب والتقشير والتصبغات والشامبو والبلسم وحمامات الزيت والبروتين", "مخاطر الخلطات الضارة (مرفق ملفات PDF للتركيبات والفورمات)"] },
+            { id: "MED-PH-02", dept: "الصيدلة", title_ar: "ورشة أساسيات التقشير الكيميائي", title_en: "Chemical Peeling Basics", instructor: "د. نون حسن محجوب", duration: "4 أيام", axes: ["المبادئ العلمية للتقشير الكيميائي", "الأنواع والتصنيفات حسب العمق والمواد", "السلامة والاحتياطات", "المضاعفات المحتملة (الحروق، التهيج، تغير اللون، التندب) والوقاية والتعامل المهني"] },
+            { id: "MED-PH-03", dept: "الصيدلة", title_ar: "كورس سلامة الأدوية", title_en: "Drug Safety", instructor: "د. سلمى إبراهيم", duration: "4 أيام", axes: ["أساسيات سلامة الأدوية والأخطاء الدوائية والوقاية منها", "التكنولوجيا في سلامة الأدوية والطب المبني على الدليل (EBM)", "الكوادر وبيئة العمل والتدريب المستمر", "الإبلاغ وتحليل الأسباب الجذرية وثقافة السلامة والجودة ودراسات الحالة"] },
+            { id: "MED-PH-04", dept: "الصيدلة", title_ar: "ورشة أدوية الأمراض المزمنة", title_en: "Chronic Disease Medications", instructor: "د. السعدية عمر عبد الله", duration: "3 أيام", axes: ["الاستخدام الآمن لأدوية الأمراض المزمنة وتوقيت الجرعات", "القياسات المنزلية والتعامل مع الطوارئ", "الأعراض الجانبية والأخطاء الدوائية والتداخلات الدوائية والغذائية", "المهارات العملية والتنظيمية للاستخدام الآمن"] },
+            { id: "MED-GM-01", dept: "الطب العام", title_ar: "كورس المصطلحات الطبية", title_en: "Medical Terminology", instructor: "د. شجن حامد عبدالله", duration: "14 يومًا", axes: ["مقدمة في المصطلحات الطبية والألوان والاتجاهات العامة والتشريحية", "الجهاز العضلي الهيكلي، العصبي المركزي، والبولي", "الجهاز التناسلي، الهضمي، القلبي الوعائي، والتنفسي"] },
+            { id: "MED-GM-02", dept: "الطب العام", title_ar: "كورس علم الأمراض", title_en: "Pathology", instructor: "د. محمود محمد أحمد", duration: "10 أيام", axes: ["إصابة الخلية وتلفها", "الالتهابات والتئام الأنسجة وإصلاحها", "النزيف ونقص التروية والاحتشاء", "الصدمة والانصمام واضطرابات الأيض"] },
+            { id: "MED-GM-03", dept: "الطب العام", title_ar: "البرنامج المتكامل في طب المناطق الحارة والنظافة", title_en: "Integrated Program in Tropical Medicine & Hygiene", instructor: "د. محمود محمد أحمد", duration: "7 أيام", axes: ["الأمراض الطفيلية وأمراض الجهاز الهضمي في المناطق الحارة والسموم والحشرات السامة", "النظافة الشخصية والبيئية والأمراض المدارية الشائعة والمنقولة بالماء والغذاء", "الملاريا وحمى الضنك والتطعيمات الوقائية والصحة العامة والتثقيف الصحي"] },
+            { id: "MED-GM-04", dept: "الطب العام", title_ar: "كورس طب الطوارئ", title_en: "Emergency Medicine", instructor: "د. ألاء عبد الكريم", duration: "12 يومًا", axes: ["التقييم الأولي والعلامات الحيوية والإنعاش القلبي الرئوي (CPR) والاختناق", "الحالات الطبية الطارئة، النزيف، الجروح، الحروق، الكسور، الصدمة، التشنجات، والتسمم ولدغات الثعابين والعقارب", "أساسيات التمريض ومكافحة العدوى وإعطاء الأدوية والحقن ورعاية المرضى وطوارئ الأطفال والنساء والتوليد والتطبيقات الإسعافية"] },
+            { id: "MED-GM-05", dept: "الطب العام", title_ar: "كورس أساسيات الأشعة العلاجية", title_en: "Basics of Radiotherapy", instructor: "د. مهدي عبد الرحمن", duration: "7 محاضرات", axes: ["Definition and Basic Concept of Radiation Therapy", "Radiobiology: Biological and Radiation Basics", "Equipment Systems and Techniques Used", "Clinical Workflow, Side Effects and Radiation Safety"] },
+            { id: "MED-GM-06", dept: "الطب العام", title_ar: "كورس الصحة الواحدة", title_en: "One Health", instructor: "د. محمود محمد", duration: "6 أيام", axes: ["مفهوم الصحة والمرض والتحكم والوقاية", "الأمراض المشتركة بين الإنسان والحيوان", "سلامة الأغذية وصحة البيئة"] },
+            { id: "MED-GM-07", dept: "الطب العام", title_ar: "كورس الإدارة الصحية", title_en: "Healthcare Management", instructor: "د. محمود محمد أحمد", duration: "8 أيام", axes: ["مقدمة في إدارة المستشفيات والاقتصاد والتمويل والتخطيط والسياسات الصحية", "إدارة الموارد البشرية ومستويات الرعاية الصحية", "نظام إدارة المعلومات الصحية وإدارة النفايات الطبية"] },
+            { id: "MED-DN-01", dept: "طب الأسنان والجراحة", title_ar: "كورس أساسيات الخلع العادي والجراحي", title_en: "Basic & Surgical Tooth Extraction", instructor: "د. عصام محسن", duration: "5 أيام", axes: ["تقييم المريض، الفحص والأشعة والتاريخ الطبي، التخدير الموضعي، أدوات الخلع ووضعية الطبيب وForceps & Elevators", "خلع الأسنان الأمامية والخلفية واللبنية وأساسيات الخلع الجراحي وخلع الجذور والأسنان المنطمرة", "تعليمات ما بعد الخلع والمضاعفات والحالات الصعبة والسريرية"] },
+            { id: "MED-DN-02", dept: "طب الأسنان والجراحة", title_ar: "كورس مساعد طبيب الأسنان", title_en: "Dental Assistant", instructor: "د. هبة الرحمن", duration: "5 أيام", axes: ["مهام مساعد طبيب الأسنان والحشوات وأنواعها", "أجزاء الفم وتشريحه وكرسي الأسنان", "أدوات التعقيم ومكافحة العدوى وأجهزة وأدوات العيادة"] },
+            { id: "MED-DN-03", dept: "طب الأسنان والجراحة", title_ar: "كورس الإسعافات الأولية في عيادة الأسنان", title_en: "First Aid in Dental Clinic", instructor: "د. عصام محسن", duration: "5 أيام", axes: ["الإغماء وانخفاض الضغط وانخفاض السكر والتشنجات", "انسداد مجرى الهواء والربو والذبحة واحتشاء عضلة القلب", "الجرعات الزائدة والتفاعلات التحسسية"] },
+            { id: "MED-DN-04", dept: "طب الأسنان والجراحة", title_ar: "كورس أساسيات مكافحة العدوى في عيادة الأسنان", title_en: "Basics of Infection Control in Dental Clinic", instructor: "د. عصام محسن", duration: "5 أيام", axes: ["سلسلة وطرق انتقال العدوى والاحتياطات القياسية ومعدات الوقاية الشخصية (PPE)", "التعقيم والتطهير وخطوط مياه وحدة الأسنان وأنظمة الشفط وقبضة الأسنان", "سلامة الأدوات الحادة ووخز الإبر وإدارة المخلفات وبروتوكولات فريق العيادة"] },
+            { id: "MED-DN-05", dept: "طب الأسنان والجراحة", title_ar: "كورس أساسيات الأشعة في طب الأسنان", title_en: "Basics of Radiology in Dentistry", instructor: "د. عصام محسن", duration: "6 أيام", axes: ["إنتاج الأشعة والسلامة وPeriapical Radiography & Interpretation", "Panoramic Radiography & Interpretation وCBCT وCephalometric Radiography", "التشخيص الشعاعي والحالات السريرية"] },
+            { id: "MED-DN-06", dept: "طب الأسنان والجراحة", title_ar: "كورس أساسيات تقويم الأسنان", title_en: "Orthodontics", instructor: "د. وديعة محجوب", duration: "3 أيام", axes: ["مقدمة في تقويم الأسنان وتصنيف وأسباب سوء الإطباق", "أدوات ومعدات التقويم والقياسات الرأسية السيفالومترية", "تشخيص مشكلات التقويم وأنواع أجهزة التقويم"] },
+            { id: "MED-LB-01", dept: "المختبرات والتحاليل", title_ar: "كورس أساسيات علم الأحياء الدقيقة", title_en: "Basic Microbiology", instructor: "د. هالة تاج الدين", duration: "14 يومًا", axes: ["تركيب وتصنيف البكتيريا والتعقيم والتطهير", "نمو وأيض الكائنات الدقيقة والوراثة البكتيرية", "الأوساط الزرعية والتعرف على البكتيريا"] },
+            { id: "MED-LB-02", dept: "المختبرات والتحاليل", title_ar: "كورس علم الفيروسات", title_en: "Virology", instructor: "د. محمود محمد أحمد", duration: "8 أيام", axes: ["تركيب الفيروسات وتصنيفها وتكاثرها والإمراضية والمناعة", "التشخيص المخبري وPCR والتقنيات الجزيئية", "مضادات الفيروسات واللقاحات والتحصين والأمراض الناشئة ومكافحة العدوى"] },
+            { id: "MED-LB-03", dept: "المختبرات والتحاليل", title_ar: "كورس أساسيات علم الطفيليات", title_en: "Basic Parasitology", instructor: "د. ربا كمال", duration: "10 أيام", axes: ["مقدمة وتصنيف الطفيليات ودورات الحياة وطرق الانتقال", "Protozoology & Helminthology وجمع العينات والتشخيص المخبري والتعرف على الطفيليات", "الوقاية والسيطرة والطفيليات ذات الأهمية الطبية"] },
+            { id: "MED-VT-01", dept: "الطب البيطري", title_ar: "كورس طب الحيوانات الأليفة", title_en: "Companion Animal Medicine", instructor: "د. محمود محمد أحمد", duration: "7 أيام", axes: ["الجهاز الهضمي والهضم والامتصاص والأمراض البكتيرية والفطرية والطفيلية والفيروسية", "التغذية والإيواء وCBC ووظائف الكبد والكلى", "الفحوصات الميكروبية والأدوية البيطرية للحيوانات الأليفة"] },
+            { id: "MED-VT-02", dept: "الطب البيطري", title_ar: "كورس التحاليل الطبية البيطرية", title_en: "Veterinary Medical Tests", instructor: "د. محمود محمد أحمد", duration: "7 أيام", axes: ["مقدمة علم الدم وأمراضه وCBC وقراءة النتائج وفحص البول والبراز والطفيليات", "الفحوصات الكيميائية ووظائف الكلى والفحوصات الميكروبية وزراعة البكتيريا واختبارات الحساسية", "البروسيلا والأمراض الجلدية والتعقيم والتطهير"] },
+            { id: "MED-VT-03", dept: "الطب البيطري", title_ar: "كورس الأمراض المشتركة بين الإنسان والحيوان", title_en: "Zoonotic Diseases", instructor: "د. محمود محمد أحمد", duration: "5 أيام", axes: ["دور الطبيب البشري والبيطري وطرق انتقال الأمراض ومفهوم الصحة الواحدة", "البروسيلا والدرن والسعار وحمى الوادي المتصدع", "إنفلونزا الطيور والإيبولا والمقوسات والليشمانيا والقوباء"] },
+            { id: "MED-VT-04", dept: "الطب البيطري", title_ar: "كورس الصيدلة البيطرية", title_en: "Veterinary Pharmacy", instructor: "د. محمود محمد", duration: "7 أيام", axes: ["مقدمة وتصنيف الأدوية وعلم الأدوية وآليات العمل وحساب الجرعات وطرق الإعطاء", "المضادات الحيوية ومضادات الميكروبات ومضادات الطفيليات والديدان والمسكنات ومضادات الالتهاب", "أدوية الطوارئ والتخدير والفيتامينات والمعادن والمكملات والتخزين وفترات السحب والتداخلات والتسممات"] }
+        ];
+
+        let currentDept = "ALL";
+        let displayMode = "cards";
+        let activeCourse = null;
+        let activeLectureIndex = 0;
+        let activeLecturePanel = "materials";
+        let activeRoomState = null;
+        let activeLectureQuestions = [];
+        let activeFinalQuestions = [];
+        let toastTimer = null;
+
+        function showToast(message) {
+            const banner = document.getElementById("toastBanner");
+            document.getElementById("toastMessage").textContent = message;
+            banner.classList.add("show");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { banner.classList.remove("show"); }, 3800);
+        }
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+
+        function handleImgFallback(imgEl) {
+            const altSrc = imgEl.getAttribute("data-alt-src");
+            if (altSrc && !imgEl.dataset.triedAlt) {
+                imgEl.dataset.triedAlt = "1";
+                imgEl.src = altSrc;
+                return;
+            }
+            imgEl.style.display = "none";
+        }
+
+        function copyText(text, onDone) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(onDone).catch(() => fallbackCopy(text, onDone));
+            } else {
+                fallbackCopy(text, onDone);
+            }
+        }
+
+        function fallbackCopy(text, onDone) {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); } catch (_) {}
+            document.body.removeChild(ta);
+            if (onDone) onDone();
+        }
+
+        function buildWaUrl(text) {
+            return `https://wa.me/${ACCESS_MAIN_WHATSAPP}?text=${encodeURIComponent(text)}`;
+        }
+
+        function loadAllRoomsStorage() {
+            try {
+                const raw = localStorage.getItem(ROOM_STORAGE_KEY);
+                return raw ? JSON.parse(raw) : {};
+            } catch (_) { return {}; }
+        }
+
+        function saveRoomState(courseId, stateObj) {
+            const all = loadAllRoomsStorage();
+            all[courseId] = stateObj;
+            try { localStorage.setItem(ROOM_STORAGE_KEY, JSON.stringify(all)); } catch (_) {}
+        }
+
+        function toggleSyllabus(btn, listId) {
+            const el = document.getElementById(listId);
+            if (!el) return;
+            const hidden = el.classList.toggle("hidden");
+            btn.innerHTML = hidden
+                ? `<i class="fas fa-chevron-down"></i> عرض المحاور العلمية`
+                : `<i class="fas fa-chevron-up"></i> إخفاء المحاور العلمية`;
+        }
+
+        function setDisplayMode(mode) {
+            displayMode = mode;
+            document.getElementById("cardViewBtn").classList.toggle("active", mode === "cards");
+            document.getElementById("tableViewBtn").classList.toggle("active", mode === "table");
+            document.getElementById("coursesCardsContainer").classList.toggle("hidden", mode !== "cards");
+            document.getElementById("coursesTableContainer").classList.toggle("hidden", mode !== "table");
+            renderCourses();
+        }
+
+        function getCourseLectures(course) {
+            const axes = course.axes && course.axes.length ? course.axes : ["المحور الأساسي للبرنامج", "التطبيقات العملية والمهنية"];
+            return axes.map((axisTitle, idx) => ({
+                number: idx + 1,
+                title: `المحاضرة ${idx + 1}: ${axisTitle}`,
+                axis: axisTitle,
+                pdfs: [
+                    { name: `ملف محاضرة ${idx + 1} — ${course.title_ar} (PDF)` },
+                    { name: `ملخص ومراجع القسم (${course.dept}) (PDF)` }
+                ]
+            }));
+        }
+
+        function generateQuestionBankForLecture(course, lecture, variantSeed) {
+            const pool = [
+                { q: `ما المحور العلمي الأساسي الذي تركز عليه ${lecture.title}؟`, opts: [lecture.axis, "إدارة العقود العقارية", "تصميم واجهات الألعاب"], ans: 0 },
+                { q: `ما التخصص الطبي الرئيسي الذي يندرج تحته برنامج (${course.title_ar})؟`, opts: [course.dept, "الهندسة المدنية", "التسويق العقاري"], ans: 0 },
+                { q: `من هو المحاضر أو المدرب المعتمد لهذا البرنامج (${course.title_ar})؟`, opts: [course.instructor, "محاضر خارج قائمة البرنامج", "مدرب غير محدد"], ans: 0 },
+                { q: `ما المدة الزمنية المحددة لبرنامج (${course.title_ar})؟`, opts: [course.duration, "ساعة واحدة", "ثلاث سنوات"], ans: 0 },
+                { q: `ما الشرط الأساسي لفتح المحاضرة التالية بعد ${lecture.title}؟`, opts: ["اجتياز اختبار المحاضرة والحصول على 10 من 10", "تجاوز الاختبار دون إجابة", "مشاهدة العنوان فقط"], ans: 0 },
+                { q: `ما الإجراء الذي يتم عند الخطأ في سؤال واحد أو أكثر باختبار المحاضرة؟`, opts: ["إعادة الاختبار من البداية مع تغيير الأسئلة", "احتساب المحاضرة ناجحة", "فتح الاختبار النهائي مباشرة"], ans: 0 },
+                { q: `ما النسبة المطلوبة في الاختبار النهائي لاستحقاق الشهادة الحضورية؟`, opts: ["فوق 90%", "أقل من 50%", "أي نسبة نجاح"], ans: 0 },
+                { q: `ما البيانات التي تُدرج في الشهادة الحضورية عند استحقاقها؟`, opts: ["الاسم الرباعي للطالب ونسبته في الكورس", "اسم المتصفح فقط", "رقم الجهاز"], ans: 0 },
+                { q: `ما الضابط العلمي للمحتوى المقدم في منصة المساحة الطبية؟`, opts: ["محتوى تعليمي وإثرائي ولا يُعد بديلاً عن التشخيص أو الترخيص المهني", "وصفة علاجية ملزمة للمرضى", "إعلان دوائي تجاري"], ans: 0 },
+                { q: `ما المواد المرافقة لكل محاضرة داخل غرفة الحضور المباشر؟`, opts: ["فيديو المحاضرة وملفات PDF واختبار من 10 أسئلة", "قوائم أسعار خارجية", "ألعاب ترفيهية"], ans: 0 }
+            ];
+
+            return pool.map((item, idx) => {
+                const shift = (variantSeed + idx) % item.opts.length;
+                const rearranged = item.opts.map((_, oIdx) => item.opts[(oIdx + shift) % item.opts.length]);
+                return {
+                    id: `LQ-${lecture.number}-${variantSeed}-${idx}`,
+                    question: `${idx + 1}. ${item.q}`,
+                    options: rearranged,
+                    correctIndex: rearranged.indexOf(item.opts[item.ans])
+                };
+            });
+        }
+
+        function generateFinalExamQuestions(course, variantSeed) {
+            const lectures = getCourseLectures(course);
+            const questions = [];
+            for (let i = 0; i < 10; i++) {
+                const lec = lectures[i % lectures.length];
+                const bank = generateQuestionBankForLecture(course, lec, variantSeed + i);
+                const pick = bank[i % bank.length];
+                questions.push({
+                    id: `FQ-${variantSeed}-${i}`,
+                    question: `${i + 1}. ${pick.question.replace(/^\d+\.\s*/, "")}`,
+                    options: pick.options,
+                    correctIndex: pick.correctIndex
+                });
+            }
+            return questions;
+        }
+
+        function openCourseRoom(courseId) {
+            const course = MED_COURSES.find(c => c.id === courseId);
+            if (!course) return;
+            activeCourse = course;
+
+            const all = loadAllRoomsStorage();
+            activeRoomState = all[course.id] || {
+                studentName: "", passedLectures: [], attemptCounter: 1,
+                finalScorePercent: null, certificateIssued: false
+            };
+
+            document.getElementById("catalogView").classList.add("hidden");
+            document.getElementById("liveClassroomView").classList.remove("hidden");
+            document.getElementById("navCatalogBtn").classList.remove("hidden");
+
+            document.getElementById("roomDeptBadge").textContent = `${course.dept} • ${course.duration}`;
+            document.getElementById("roomCourseTitle").textContent = `${course.title_ar} — غرفة الحضور المباشر`;
+            document.getElementById("roomCourseMeta").textContent = `${course.title_en} | المحاضر / المدرب: ${course.instructor}`;
+            document.getElementById("studentQuadName").value = activeRoomState.studentName || "";
+
+            const lectures = getCourseLectures(course);
+            activeLectureIndex = Math.min(activeRoomState.passedLectures.length, lectures.length - 1);
+            activeLecturePanel = "materials";
+            activeLectureQuestions = generateQuestionBankForLecture(course, lectures[activeLectureIndex], activeRoomState.attemptCounter);
+
+            document.getElementById("finalExamBox").classList.add("hidden");
+            document.getElementById("certificateBox").classList.add("hidden");
+            document.getElementById("lectureContentBox").classList.remove("hidden");
+
+            refreshClassroomUI();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function exitCourseRoom() {
+            activeCourse = null;
+            document.getElementById("liveClassroomView").classList.add("hidden");
+            document.getElementById("navCatalogBtn").classList.add("hidden");
+            document.getElementById("catalogView").classList.remove("hidden");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function handleHomeLink(e) {
+            if (activeCourse) {
+                e.preventDefault();
+                exitCourseRoom();
+                return false;
+            }
+            return true;
+        }
+
+        function resetCurrentCourseProgress() {
+            if (!activeCourse) return;
+            activeRoomState = {
+                studentName: document.getElementById("studentQuadName").value.trim(),
+                passedLectures: [], attemptCounter: activeRoomState.attemptCounter + 1,
+                finalScorePercent: null, certificateIssued: false
+            };
+            saveRoomState(activeCourse.id, activeRoomState);
+            activeLectureIndex = 0;
+            activeLecturePanel = "materials";
+            const lectures = getCourseLectures(activeCourse);
+            activeLectureQuestions = generateQuestionBankForLecture(activeCourse, lectures[0], activeRoomState.attemptCounter);
+            document.getElementById("finalExamBox").classList.add("hidden");
+            document.getElementById("certificateBox").classList.add("hidden");
+            document.getElementById("lectureContentBox").classList.remove("hidden");
+            refreshClassroomUI();
+            showToast("تمت إعادة ضبط تقدم الكورس وتجهيز المحاضرة الأولى.");
+        }
+
+        function isLectureUnlocked(idx) {
+            return idx === 0 || activeRoomState.passedLectures.includes(idx - 1);
+        }
+
+        function handleLectureSidebarClick(idx) {
+            if (!activeCourse) return;
+            if (!isLectureUnlocked(idx)) {
+                showToast(`المحاضرة (${idx + 1}) مغلقة؛ لن تُفتح المحاضرة التالية إلا بعد اجتياز اختبار المحاضرة السابقة والحصول على 10 من 10.`);
+                return;
+            }
+            activeLectureIndex = idx;
+            activeLecturePanel = "materials";
+            const lectures = getCourseLectures(activeCourse);
+            activeLectureQuestions = generateQuestionBankForLecture(activeCourse, lectures[idx], activeRoomState.attemptCounter);
+            document.getElementById("finalExamBox").classList.add("hidden");
+            document.getElementById("certificateBox").classList.add("hidden");
+            document.getElementById("lectureContentBox").classList.remove("hidden");
+            refreshClassroomUI();
+        }
+
+        function switchLecturePanel(panelName) {
+            activeLecturePanel = panelName;
+            document.getElementById("finalExamBox").classList.add("hidden");
+            document.getElementById("certificateBox").classList.add("hidden");
+            document.getElementById("lectureContentBox").classList.remove("hidden");
+            const lectures = getCourseLectures(activeCourse);
+            renderCurrentLectureStage(lectures[activeLectureIndex]);
+        }
+
+        function refreshClassroomUI() {
+            if (!activeCourse) return;
+            const lectures = getCourseLectures(activeCourse);
+            const passedCount = activeRoomState.passedLectures.length;
+            const totalCount = lectures.length;
+            const pct = totalCount ? Math.round((passedCount / totalCount) * 100) : 0;
+
+            document.getElementById("roomProgressText").textContent = `تقدم المحاضرات: ${passedCount} من ${totalCount} (${pct}%)`;
+            document.getElementById("roomProgressFill").style.width = `${pct}%`;
+
+            const allPassed = passedCount === totalCount && totalCount > 0;
+            document.getElementById("openFinalExamBtn").disabled = !allPassed;
+            document.getElementById("roomFinalGateText").textContent = allPassed
+                ? "الاختبار النهائي: متاح الآن (يلزم فوق 90% للشهادة)"
+                : "الاختبار النهائي: يُفتح بعد إتمام جميع المحاضرات (10/10)";
+
+            document.getElementById("lecturesList").innerHTML = lectures.map((lec, idx) => {
+                const unlocked = isLectureUnlocked(idx);
+                const passed = activeRoomState.passedLectures.includes(idx);
+                const isCurrent = idx === activeLectureIndex && document.getElementById("finalExamBox").classList.contains("hidden");
+                const cls = ["lecture-btn", isCurrent ? "active" : "", !unlocked ? "locked" : "", passed ? "passed" : ""].join(" ").trim();
+                const pill = passed
+                    ? `<span class="status-tag tag-passed">10/10</span>`
+                    : unlocked
+                        ? `<span class="status-tag tag-open">متاحة</span>`
+                        : `<span class="status-tag tag-locked"><i class="fas fa-lock"></i></span>`;
+                return `<button type="button" class="${cls}" onclick="handleLectureSidebarClick(${idx})"><span>${escapeHtml(lec.title)}</span>${pill}</button>`;
+            }).join("");
+
+            renderCurrentLectureStage(lectures[activeLectureIndex]);
+        }
+
+        function renderCurrentLectureStage(lecture) {
+            const box = document.getElementById("lectureContentBox");
+            const isPassed = activeRoomState.passedLectures.includes(activeLectureIndex);
+
+            document.getElementById("tabMaterialsBtn").classList.toggle("active", activeLecturePanel === "materials");
+            document.getElementById("tabLectureQuizBtn").classList.toggle("active", activeLecturePanel === "quiz");
+
+            const pdfHtml = (lecture.pdfs || []).map(p => `
+                <div class="doc-item">
+                    <span><i class="fas fa-file-pdf" style="color:#a61b1b;"></i> ${escapeHtml(p.name)}</span>
+                    <span style="font-size:0.78rem;color:var(--ink-muted);">مرفق المحاضرة</span>
+                </div>
+            `).join("");
+
+            const materialsHtml = `
+                <div style="display:grid;gap:1.1rem;">
+                    <div class="media-player">
+                        <div style="font-weight:700;font-size:0.95rem;"><i class="fas fa-video"></i> فيديو المحاضرة</div>
+                        <div class="media-slot">
+                            <div style="font-size:1rem;"><strong>${escapeHtml(lecture.title)}</strong></div>
+                            <div style="font-size:0.84rem;opacity:0.86;">مساحة عرض فيديو المحاضرة (يُربط رابط الفيديو/البث المباشر لكل محاضرة من لوحة الإدارة).</div>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 style="font-size:0.95rem;color:var(--brand-navy);margin-bottom:8px;"><i class="fas fa-file-pdf"></i> ملفات المحاضرة (PDF)</h3>
+                        <div class="docs-stack">${pdfHtml}</div>
+                    </div>
+                    <div>
+                        <button type="button" class="btn btn-clinical" onclick="switchLecturePanel('quiz')">الانتقال إلى اختبار المحاضرة (10 أسئلة) ←</button>
+                    </div>
+                </div>
+            `;
+
+            const questionsHtml = activeLectureQuestions.map((qItem, qIdx) => `
+                <div class="question-card">
+                    <div class="question-prompt">${escapeHtml(qItem.question)}</div>
+                    ${qItem.options.map((opt, oIdx) => `
+                        <label class="choice-option">
+                            <input type="radio" name="lec_q_${qIdx}" value="${oIdx}" required>
+                            <span>${escapeHtml(opt)}</span>
+                        </label>
+                    `).join("")}
+                </div>
+            `).join("");
+
+            const quizHtml = `
+                <div class="assessment-box">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <h3 style="font-size:1rem;color:var(--brand-navy);">اختبار ${escapeHtml(lecture.title)} (10 أسئلة)</h3>
+                        <span class="status-tag ${isPassed ? "tag-passed" : "tag-open"}">${isPassed ? "مجتاز 10/10" : "مطلوب 10/10"}</span>
+                    </div>
+                    <p style="font-size:0.83rem;color:var(--ink-secondary);">
+                        الدرجة المطلوبة للانتقال هي 10 من 10؛ وفي حال وجود أي خطأ يُعاد الاختبار من البداية مع تغيير الأسئلة.
+                    </p>
+                    <form id="lectureQuizForm" onsubmit="return submitLectureQuiz(event)">
+                        <div style="display:grid;gap:10px;">${questionsHtml}</div>
+                        <div id="lectureQuizFeedback" style="margin-top:10px;"></div>
+                        <div class="program-card-footer" style="border-top:none;padding-top:12px;">
+                            <button type="submit" class="btn btn-clinical">تسليم اختبار المحاضرة</button>
+                            <button type="button" class="btn btn-secondary" onclick="switchLecturePanel('materials')">العودة للمحاضرة</button>
+                        </div>
+                    </form>
+                </div>
+            `;
+
+            box.innerHTML = activeLecturePanel === "quiz" ? quizHtml : materialsHtml;
+        }
+
+        function submitLectureQuiz(e) {
+            e.preventDefault();
+            if (!activeCourse) return false;
+
+            let correctCount = 0;
+            for (let i = 0; i < activeLectureQuestions.length; i++) {
+                const chosen = document.querySelector(`input[name="lec_q_${i}"]:checked`);
+                if (!chosen) {
+                    document.getElementById("lectureQuizFeedback").innerHTML = `<div class="feedback-box fb-warn">يرجى الإجابة على جميع الأسئلة العشرة قبل التسليم.</div>`;
+                    return false;
+                }
+                if (Number(chosen.value) === activeLectureQuestions[i].correctIndex) correctCount++;
+            }
+
+            const lectures = getCourseLectures(activeCourse);
+            const feedbackEl = document.getElementById("lectureQuizFeedback");
+
+            if (correctCount === activeLectureQuestions.length) {
+                if (!activeRoomState.passedLectures.includes(activeLectureIndex)) {
+                    activeRoomState.passedLectures.push(activeLectureIndex);
+                }
+                saveRoomState(activeCourse.id, activeRoomState);
+                const hasNext = activeLectureIndex + 1 < lectures.length;
+                feedbackEl.innerHTML = `
+                    <div class="feedback-box fb-ok">
+                        أحسنت! نتيجتك ${correctCount} من ${activeLectureQuestions.length}.
+                        ${hasNext ? "تم فتح المحاضرة التالية بنجاح." : "أتممت جميع محاضرات الكورس؛ يمكنك الآن بدء الاختبار النهائي."}
+                    </div>
+                `;
+                refreshClassroomUI();
+            } else {
+                activeRoomState.attemptCounter += 1;
+                saveRoomState(activeCourse.id, activeRoomState);
+                activeLectureQuestions = generateQuestionBankForLecture(activeCourse, lectures[activeLectureIndex], activeRoomState.attemptCounter);
+                activeLecturePanel = "quiz";
+                renderCurrentLectureStage(lectures[activeLectureIndex]);
+                document.getElementById("lectureQuizFeedback").innerHTML = `
+                    <div class="feedback-box fb-err">
+                        نتيجتك ${correctCount} من ${activeLectureQuestions.length} (يلزم 10/10). تم إعادة الاختبار من الأول مع تغيير الأسئلة.
+                    </div>
+                `;
+            }
+            return false;
+        }
+
+        function openFinalExamView() {
+            if (!activeCourse) return;
+            const lectures = getCourseLectures(activeCourse);
+            if (activeRoomState.passedLectures.length < lectures.length) return;
+
+            document.getElementById("lectureContentBox").classList.add("hidden");
+            document.getElementById("certificateBox").classList.add("hidden");
+            const finalBox = document.getElementById("finalExamBox");
+            finalBox.classList.remove("hidden");
+
+            activeFinalQuestions = generateFinalExamQuestions(activeCourse, activeRoomState.attemptCounter + 50);
+
+            const qHtml = activeFinalQuestions.map((qItem, idx) => `
+                <div class="question-card">
+                    <div class="question-prompt">${escapeHtml(qItem.question)}</div>
+                    ${qItem.options.map((opt, oIdx) => `
+                        <label class="choice-option">
+                            <input type="radio" name="final_q_${idx}" value="${oIdx}" required>
+                            <span>${escapeHtml(opt)}</span>
+                        </label>
+                    `).join("")}
+                </div>
+            `).join("");
+
+            finalBox.innerHTML = `
+                <div class="assessment-box">
+                    <span class="badge-dept" style="width:fit-content;">الاختبار النهائي للكورس</span>
+                    <h2 style="font-size:1.15rem;color:var(--brand-navy);">الاختبار النهائي — ${escapeHtml(activeCourse.title_ar)}</h2>
+                    <p style="font-size:0.85rem;color:var(--ink-secondary);">
+                        الحد الأدنى لاستحقاق الشهادة الحضورية هو إحراز نسبة <strong>فوق 90%</strong>.
+                    </p>
+                    <form id="finalQuizForm" onsubmit="return submitFinalExam(event)">
+                        <div style="display:grid;gap:10px;">${qHtml}</div>
+                        <div id="finalQuizFeedback" style="margin-top:10px;"></div>
+                        <div class="program-card-footer" style="border-top:none;padding-top:12px;">
+                            <button type="submit" class="btn btn-clinical">تسليم الاختبار النهائي</button>
+                            <button type="button" class="btn btn-secondary" onclick="switchLecturePanel('materials')">العودة للمحاضرات</button>
+                        </div>
+                    </form>
+                </div>
+            `;
+            finalBox.scrollIntoView({ behavior: "smooth" });
+        }
+
+        function submitFinalExam(e) {
+            e.preventDefault();
+            if (!activeCourse) return false;
+
+            const quadName = document.getElementById("studentQuadName").value.trim();
+            if (!quadName) {
+                document.getElementById("finalQuizFeedback").innerHTML = `<div class="feedback-box fb-warn">يرجى كتابة الاسم الرباعي للطالب في الحقل المخصص قبل تسليم الاختبار النهائي.</div>`;
+                return false;
+            }
+
+            let correct = 0;
+            for (let i = 0; i < activeFinalQuestions.length; i++) {
+                const chosen = document.querySelector(`input[name="final_q_${i}"]:checked`);
+                if (!chosen) {
+                    document.getElementById("finalQuizFeedback").innerHTML = `<div class="feedback-box fb-warn">يرجى الإجابة على جميع أسئلة الاختبار النهائي.</div>`;
+                    return false;
+                }
+                if (Number(chosen.value) === activeFinalQuestions[i].correctIndex) correct++;
+            }
+
+            const percent = Math.round((correct / activeFinalQuestions.length) * 100);
+            activeRoomState.studentName = quadName;
+            activeRoomState.finalScorePercent = percent;
+            activeRoomState.attemptCounter += 1;
+
+            if (percent > 90) {
+                activeRoomState.certificateIssued = true;
+                saveRoomState(activeCourse.id, activeRoomState);
+                document.getElementById("finalQuizFeedback").innerHTML = `<div class="feedback-box fb-ok">تهانينا! نسبتك في الكورس ${percent}% (فوق 90%) وتم إصدار الشهادة الحضورية.</div>`;
+                renderCertificateSheet(quadName, percent);
+            } else {
+                activeRoomState.certificateIssued = false;
+                saveRoomState(activeCourse.id, activeRoomState);
+                document.getElementById("finalQuizFeedback").innerHTML = `<div class="feedback-box fb-err">نسبتك الحالية ${percent}%. للحصول على الشهادة الحضورية يلزم إحراز نسبة فوق 90%. يمكنك إعادة محاولة الاختبار النهائي.</div>`;
+            }
+            return false;
+        }
+
+        function renderCertificateSheet(quadName, percent) {
+            const certBox = document.getElementById("certificateBox");
+            certBox.classList.remove("hidden");
+
+            const certWaMsg = [
+                "السلام عليكم ورحمة الله وبركاته،",
+                "طلب اعتماد وإرسال شهادة حضورية:",
+                `الاسم الرباعي: ${quadName}`,
+                `الكورس: ${activeCourse.title_ar} (${activeCourse.title_en})`,
+                `القسم: ${activeCourse.dept}`,
+                `النسبة في الكورس: ${percent}%`,
+                "الجهة: منصة المساحة الطبية (Medical Space) — منصة الوصول التعليمية"
+            ].join("\n");
+
+            certBox.innerHTML = `
+                <div class="certificate-card">
+                    <span class="cert-ribbon">شهادة حضورية — منصة المساحة الطبية (Medical Space)</span>
+                    <div style="font-size:0.86rem;color:var(--ink-secondary);">القسم الطبي لمنصة الوصول التعليمية (ACCESS PLATFORM)</div>
+                    <div style="font-size:0.94rem;margin-top:4px;">تشهد إدارة المنصة بأن المتدرب / المتدربة:</div>
+                    <div class="cert-holder">${escapeHtml(quadName)}</div>
+                    <div style="font-size:0.94rem;">قد أتمّ متطلبات برنامج: <strong>${escapeHtml(activeCourse.title_ar)}</strong> (${escapeHtml(activeCourse.dept)})</div>
+                    <div class="cert-grade">النسبة المحققة في الكورس: ${percent}%</div>
+                    <div class="channels-group no-print" style="justify-content:center;margin-top:10px;">
+                        <button type="button" class="btn btn-navy" onclick="window.print()"><i class="fas fa-print"></i> طباعة / حفظ PDF</button>
+                        <a href="${buildWaUrl(certWaMsg)}" target="_blank" rel="noopener" class="btn btn-teal"><i class="fab fa-whatsapp"></i> إرسال تفاصيل الشهادة لواتساب منصة الوصول</a>
+                    </div>
+                </div>
+            `;
+            certBox.scrollIntoView({ behavior: "smooth" });
+        }
+
+        function renderCourses() {
+            const q = document.getElementById("courseSearch").value.trim().toLowerCase();
+
+            const filtered = MED_COURSES.filter(c => {
+                const matchDept = currentDept === "ALL" || c.dept === currentDept;
+                const hay = `${c.title_ar} ${c.title_en} ${c.instructor} ${c.dept} ${c.duration} ${(c.axes || []).join(" ")}`.toLowerCase();
+                return matchDept && (!q || hay.includes(q));
+            });
+
+            document.getElementById("coursesCount").textContent = `المعروض: ${filtered.length} من ${MED_COURSES.length} برنامجًا`;
+
+            const cardsContainer = document.getElementById("coursesCardsContainer");
+            const tableContainer = document.getElementById("coursesTableContainer");
+
+            if (!filtered.length) {
+                const emptyHtml = `<div class="program-card"><p style="color:var(--ink-secondary);">لا توجد برامج مطابقة للتصفية أو البحث الحالي.</p></div>`;
+                cardsContainer.innerHTML = emptyHtml;
+                tableContainer.innerHTML = `<div style="padding:1.25rem;color:var(--ink-secondary);">لا توجد برامج مطابقة للتصفية أو البحث الحالي.</div>`;
+                return;
+            }
+
+            cardsContainer.innerHTML = filtered.map(c => {
+                const axesId = `axes_${c.id}`;
+                const axesHtml = (c.axes || []).map(a => `<li>${escapeHtml(a)}</li>`).join("");
+                const quickEnrollMsg = `السلام عليكم، أرغب بالتسجيل في: ${c.title_ar} (${c.title_en}) — منصة المساحة الطبية | منصة الوصول`;
+                return `
+                    <article class="program-card">
+                        <div>
+                            <div class="card-meta-top">
+                                <span class="badge-dept">${escapeHtml(c.dept)}</span>
+                                <span class="badge-duration"><i class="far fa-clock"></i> ${escapeHtml(c.duration)}</span>
+                            </div>
+                            <h3>${escapeHtml(c.title_ar)}</h3>
+                            <div class="program-title-en">${escapeHtml(c.title_en)}</div>
+                            <div class="instructor-line">
+                                <i class="fas fa-user-md"></i>
+                                <span>${escapeHtml(c.instructor)}</span>
+                            </div>
+                            <button type="button" class="syllabus-trigger" onclick="toggleSyllabus(this, '${axesId}')">
+                                <i class="fas fa-chevron-down"></i> عرض المحاور العلمية
+                            </button>
+                            <ul id="${axesId}" class="syllabus-list hidden">${axesHtml}</ul>
+                        </div>
+                        <div class="program-card-footer">
+                            <button type="button" class="btn btn-clinical btn-sm" onclick="openCourseRoom('${escapeHtml(c.id)}')">
+                                <i class="fas fa-chalkboard-teacher"></i> دخول غرفة الحضور
+                            </button>
+                            <a href="${buildWaUrl(quickEnrollMsg)}" target="_blank" rel="noopener" class="btn btn-teal btn-sm" title="تسجيل مباشر عبر واتساب">
+                                <i class="fab fa-whatsapp"></i> تسجيل
+                            </a>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="selectCourseForEnroll('${escapeHtml(c.id)}')" title="تخصيص رسالة التسجيل">
+                                تخصيص
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+
+            tableContainer.innerHTML = `
+                <table class="courses-table">
+                    <thead>
+                        <tr>
+                            <th>البرنامج الطبي</th>
+                            <th>القسم</th>
+                            <th>المحاضر / المدرب</th>
+                            <th>المدة</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${filtered.map(c => {
+                            const quickEnrollMsg = `السلام عليكم، أرغب بالتسجيل في: ${c.title_ar} (${c.title_en}) — منصة المساحة الطبية | منصة الوصول`;
+                            return `
+                                <tr>
+                                    <td>
+                                        <div style="font-weight:800;color:var(--brand-navy);">${escapeHtml(c.title_ar)}</div>
+                                        <div style="font-size:0.78rem;color:var(--brand-clinical);">${escapeHtml(c.title_en)}</div>
+                                    </td>
+                                    <td><span class="badge-dept">${escapeHtml(c.dept)}</span></td>
+                                    <td style="color:var(--ink-secondary);font-weight:600;">${escapeHtml(c.instructor)}</td>
+                                    <td style="color:var(--ink-muted);white-space:nowrap;">${escapeHtml(c.duration)}</td>
+                                    <td>
+                                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                            <button type="button" class="btn btn-clinical btn-sm" onclick="openCourseRoom('${escapeHtml(c.id)}')">غرفة الحضور</button>
+                                            <a href="${buildWaUrl(quickEnrollMsg)}" target="_blank" rel="noopener" class="btn btn-teal btn-sm"><i class="fab fa-whatsapp"></i></a>
+                                            <button type="button" class="btn btn-secondary btn-sm" onclick="selectCourseForEnroll('${escapeHtml(c.id)}')">تخصيص</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `;
+                        }).join("")}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function populateCourseSelect() {
+            document.getElementById("waCourse").innerHTML = MED_COURSES.map(c =>
+                `<option value="${escapeHtml(c.id)}">${escapeHtml(c.title_ar)} (${escapeHtml(c.dept)})</option>`
+            ).join("");
+            updateWaMessage();
+        }
+
+        function selectCourseForEnroll(id) {
+            document.getElementById("waCourse").value = id;
+            updateWaMessage();
+            document.getElementById("enroll").scrollIntoView({ behavior: "smooth" });
+        }
+
+        function updateWaMessage() {
+            const id = document.getElementById("waCourse").value;
+            const c = MED_COURSES.find(item => item.id === id) || MED_COURSES[0];
+            const name = document.getElementById("waName").value.trim() || "[الاسم الرباعي]";
+            const major = document.getElementById("waMajor").value.trim() || "[التخصص الطبي / الصحي]";
+            const phone = document.getElementById("waPhone").value.trim() || "[رقم واتساب الطالب]";
+            const shared = document.getElementById("waShared").checked;
+
+            const msg = [
+                "السلام عليكم ورحمة الله وبركاته،",
+                `أرغب بالتسجيل في: ${c.title_ar} (${c.title_en})`,
+                `القسم: ${c.dept} — المدة: ${c.duration}`,
+                "المنصة: منصة المساحة الطبية (Medical Space) | منصة الوصول التعليمية",
+                `الاسم الرباعي: ${name}`,
+                `التخصص: ${major}`,
+                `رقم واتساب: ${phone}`,
+                shared ? "مشاركة الإعلان: تم تأكيد المشاركة وسأرفق الإثبات المطلوب." : "مشاركة الإعلان: سأرفق إثبات المشاركة عند الإرسال."
+            ].join("\n");
+
+            document.getElementById("waOutput").value = msg;
+            document.getElementById("openWaBtn").href = buildWaUrl(msg);
+        }
+
+        document.querySelectorAll(".dept-pill").forEach(btn => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll(".dept-pill").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                currentDept = btn.getAttribute("data-dept");
+                renderCourses();
+            });
+        });
+
+        document.getElementById("directEnrollWaBtn").href = buildWaUrl(
+            "السلام عليكم، أرغب بالتسجيل والاستفسار عن كورسات وورش منصة المساحة الطبية — منصة الوصول التعليمية"
+        );
+
+        document.getElementById("courseSearch").addEventListener("input", renderCourses);
+        document.getElementById("resetCoursesBtn").addEventListener("click", () => {
+            currentDept = "ALL";
+            document.querySelectorAll(".dept-pill").forEach(b => b.classList.toggle("active", b.getAttribute("data-dept") === "ALL"));
+            document.getElementById("courseSearch").value = "";
+            renderCourses();
+        });
+
+        ["waCourse", "waName", "waMajor", "waPhone", "waShared"].forEach(id => {
+            document.getElementById(id).addEventListener("input", updateWaMessage);
+            document.getElementById(id).addEventListener("change", updateWaMessage);
+        });
+
+        document.getElementById("copyWaBtn").addEventListener("click", () => {
+            copyText(document.getElementById("waOutput").value, () => {
+                const st = document.getElementById("copyStatus");
+                st.textContent = "تم نسخ الرسالة بنجاح.";
+                setTimeout(() => { st.textContent = ""; }, 2500);
+            });
+        });
+
+        populateCourseSelect();
+        renderCourses();
+    </script>
+</body>
+</html>
